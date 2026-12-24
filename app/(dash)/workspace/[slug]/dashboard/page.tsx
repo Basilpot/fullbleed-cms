@@ -1,5 +1,6 @@
 "use client";
 import { StatCard } from "@/components/cards/stat-card";
+import { readJson } from "@/lib/read-json";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -45,7 +46,7 @@ export default function Dashboard() {
           credentials: "include",
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await readJson(res);
         setStats(data?.data);
       } catch (e: any) {
         setError(e.message);

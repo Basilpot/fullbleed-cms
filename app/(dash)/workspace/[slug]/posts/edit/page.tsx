@@ -1,5 +1,6 @@
 "use client";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { readJson } from "@/lib/read-json";
 import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { FileChartPie } from "lucide-react";
 import { useCallback, useEffect, useState, Suspense } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -48,6 +49,7 @@ const PostFormInner = () => {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { slug: workspace } = useParams<{ slug: string }>();
   const slug = searchParams.get("slug");
 
   const { register, handleSubmit, reset, getValues, setValue, control, watch } =
@@ -71,7 +73,8 @@ const PostFormInner = () => {
   useSlugAutoFill(control, setValue, "title", "slug");
 
   // ── Draft / auto-save ──────────────────────────────────────────────────────
-  const draftKey = slug ? `post-${slug}` : "post-new";
+  // Scoped to the workspace so one site's draft never opens in another's editor.
+  const draftKey = `${workspace}-post-${slug ?? "new"}`;
   const draft = useDraft(draftKey, { getValues: () => getValues(), onRestore: (data) => reset(data) });
 
   useEffect(() => {
@@ -86,7 +89,7 @@ const PostFormInner = () => {
       const res = await fetch(
         `/api/info-page/categories?limit=99`,
       );
-      const data = await res.json();
+      const data = await readJson(res);
       setCategories(data.data?.categories || []);
     } catch (error) {
       console.error("Failed to fetch categories:", error);
@@ -103,7 +106,7 @@ const PostFormInner = () => {
         );
         if (!res.ok) throw new Error("Failed to fetch post data");
 
-        const post = await res.json();
+        const post = await readJson(res);
 
         // Extract IDs from nested objects
         const categoryId = post.blogCategoryId || post.category?.id || "";
@@ -141,11 +144,11 @@ const PostFormInner = () => {
   // Authors to pick from, and whether this user may pick (owners only).
   useEffect(() => {
     fetch("/api/authors?limit=100")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((payload) => setAuthors(payload?.data ?? []))
       .catch(() => {});
     fetch("/api/admin/me")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((payload) => setIsOwner(payload?.data?.admin?.role === "owner"))
       .catch(() => {});
   }, []);
@@ -166,7 +169,7 @@ const PostFormInner = () => {
 
       const endpoint = slug
         ? `/api/blogs/update/${slug}`
-        : `/api/blogs/`;
+        : `/api/blogs`;
 
       const response = await fetch(endpoint, {
         method: slug ? "PATCH" : "POST",
@@ -185,7 +188,7 @@ const PostFormInner = () => {
         }),
       });
 
-      const result = await response.json();
+      const result = await readJson(response);
 
       if (!response.ok) {
         throw new Error(result?.message || "Failed to save post");

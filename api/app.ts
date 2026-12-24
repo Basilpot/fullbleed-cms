@@ -20,6 +20,16 @@ export const api = new Hono<ApiEnv>().basePath("/api");
 api.use("*", async (c, next) => {
   await next();
   if (!c.res.headers.has("cache-control")) c.res.headers.set("Cache-Control", "no-store");
+  c.res.headers.set("X-Content-Type-Options", "nosniff");
+});
+
+// Both keys: the dashboard reads `message`, the public API documents `error`.
+api.onError((error, c) => {
+  const fail = (text: string, status: 400 | 409 | 500) => c.json({ error: text, message: text }, status);
+  if (error instanceof URIError) return fail("Malformed URL", 400);
+  if (error.message.includes("UNIQUE constraint failed")) return fail("That slug or name is already in use", 409);
+  console.error("api error", c.req.method, c.req.path, error);
+  return fail("Something went wrong", 500);
 });
 
 api.get("/health", (c) => c.json({ service: "fullbleed-api", status: "ok", timestamp: new Date().toISOString() }));
@@ -48,9 +58,11 @@ function generateApiKey() {
   return { full, prefix: full.slice(0, 14) };
 }
 
+// Owners only: revoking a key takes the workspace's live website offline.
 api.get("/keys", async (c) => {
   const session = await workspaceFor(c);
   if (!session) return c.json({ error: "Unauthorized" }, 401);
+  if (session.role !== "owner") return c.json({ error: "Owners only" }, 403);
   const { results } = await c.env.DB.prepare(
     "SELECT id, prefix, created_at, revoked_at FROM api_keys WHERE workspace_id = ? ORDER BY created_at DESC",
   ).bind(session.workspace_id).all();
@@ -60,6 +72,7 @@ api.get("/keys", async (c) => {
 api.post("/keys", async (c) => {
   const session = await workspaceFor(c);
   if (!session) return c.json({ error: "Unauthorized" }, 401);
+  if (session.role !== "owner") return c.json({ error: "Owners only" }, 403);
   const { full, prefix } = generateApiKey();
   const id = crypto.randomUUID();
   await c.env.DB.prepare("INSERT INTO api_keys (id, workspace_id, prefix, key_hash) VALUES (?, ?, ?, ?)")
@@ -70,6 +83,7 @@ api.post("/keys", async (c) => {
 api.post("/keys/:id/revoke", async (c) => {
   const session = await workspaceFor(c);
   if (!session) return c.json({ error: "Unauthorized" }, 401);
+  if (session.role !== "owner") return c.json({ error: "Owners only" }, 403);
   const result = await c.env.DB.prepare("UPDATE api_keys SET revoked_at = CURRENT_TIMESTAMP WHERE id = ? AND workspace_id = ? AND revoked_at IS NULL")
     .bind(c.req.param("id"), session.workspace_id).run();
   return result.meta.changes ? c.json({ data: { revoked: true } }) : c.json({ error: "Not found" }, 404);

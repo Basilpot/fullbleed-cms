@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { readJson } from "@/lib/read-json";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -120,7 +121,7 @@ export function useSiteConfig() {
 
   useEffect(() => {
     fetch(API)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((data) => setConfig(toForm(data?.config ?? {})))
       .catch(() => toast.error("Failed to load site config"))
       .finally(() => setLoading(false));

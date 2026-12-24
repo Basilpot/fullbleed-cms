@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export function TagInput({
 
   useEffect(() => {
     fetch("/api/tags?limit=100", { credentials: "include", cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((payload) => setAvailable(payload?.data?.tags ?? []))
       .catch(() => {});
   }, []);

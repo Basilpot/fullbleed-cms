@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { readJson } from "@/lib/read-json";
 import { DataTable, type TPagination } from "@/components/ui/data-table";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -59,7 +60,7 @@ export default function InfoPages() {
             credentials: "include",
           },
         );
-        const data = await response.json();
+        const data = await readJson(response);
         setPagination(data?.data?.pagination ?? undefined);
         setInfoPages(data?.data?.infoPages ?? []);
       } catch (error) {
@@ -81,7 +82,7 @@ export default function InfoPages() {
             credentials: "include",
           },
         );
-        const data = await res.json();
+        const data = await readJson(res);
         setCategories(data?.data?.categories ?? []);
       } catch (error) {
         console.error("Failed to fetch categories:", error);

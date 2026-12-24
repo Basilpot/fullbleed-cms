@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readJson } from "@/lib/read-json";
 import type { Editor } from "@tiptap/core";
 
 /**
@@ -31,12 +32,12 @@ export function useMediaSync(editor: Editor | null) {
 
       const ids = [...new Set(imageNodes.map((n) => n.mediaId))];
 
-      fetch("/api/media/batch", {
+      fetch("/api/media-library/batch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids }),
       })
-        .then((res) => res.json())
+        .then((res) => readJson(res))
         .then((result) => {
           const map = result.data as Record<
             string,

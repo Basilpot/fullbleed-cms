@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { readJson } from "@/lib/read-json";
 import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ import { FileChartPie } from "lucide-react";
 import { useCallback, useEffect, useState, Suspense } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -46,6 +47,7 @@ const InfoPageFormInner = () => {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { slug: workspace } = useParams<{ slug: string }>();
   const id = searchParams.get("id");
 
   const { register, handleSubmit, reset, getValues, setValue, control, watch } =
@@ -65,7 +67,8 @@ const InfoPageFormInner = () => {
   useSlugAutoFill(control, setValue, "title", "slug");
 
   // ── Draft / auto-save ──────────────────────────────────────────────────────
-  const draftKey = id ? `info-page-${id}` : "info-page-new";
+  // Scoped to the workspace so one site's draft never opens in another's editor.
+  const draftKey = `${workspace}-info-page-${id ?? "new"}`;
   const draft = useDraft(draftKey, { getValues: () => getValues(), onRestore: (data) => reset(data) });
 
   useEffect(() => {
@@ -79,7 +82,7 @@ const InfoPageFormInner = () => {
       const res = await fetch(
         `/api/info-page/categories?limit=99`,
       );
-      const data = await res.json();
+      const data = await readJson(res);
       setCategories(data?.data?.categories ?? []);
     } catch (error) {
       console.error("Failed to fetch categories:", error);
@@ -95,7 +98,7 @@ const InfoPageFormInner = () => {
         );
         if (!res.ok) throw new Error("Failed to fetch page data");
 
-        const data = await res.json();
+        const data = await readJson(res);
         const infoPage = data.data?.infoPage;
 
         reset({
@@ -138,7 +141,7 @@ const InfoPageFormInner = () => {
 
       const endpoint = id
         ? `/api/info-page/${id}`
-        : `/api/info-page/`;
+        : `/api/info-page`;
       const method = id ? "PUT" : "POST";
 
       const response = await fetch(endpoint, {
@@ -152,7 +155,7 @@ const InfoPageFormInner = () => {
         }),
       });
 
-      const result = await response.json();
+      const result = await readJson(response);
 
       if (!response.ok) {
         throw new Error(result?.message || "Failed to save page");

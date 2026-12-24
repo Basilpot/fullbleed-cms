@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import { readJson } from "@/lib/read-json";
 import {
   Copy,
   Edit,
@@ -72,7 +73,7 @@ const deletePost = async (id: string) => {
       cache: "no-store",
     },
   );
-  const data = await response.json();
+  const data = await readJson(response);
   if (response.ok) {
     toast.success("Post moved to trash");
   } else {
@@ -92,7 +93,7 @@ const permanentlyDeletePost = async (id: string) => {
     },
   );
 
-  const data = await res.json();
+  const data = await readJson(res);
   if (res.ok) {
     toast.success("Post permanently deleted");
   } else {
@@ -114,7 +115,7 @@ const restorePost = async (id: string) => {
     },
   );
 
-  const data = await response.json();
+  const data = await readJson(response);
 
   if (response.ok) {
     toast.success("Post restored");

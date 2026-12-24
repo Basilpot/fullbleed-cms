@@ -1,4 +1,5 @@
 import { Hono, type Context } from "hono";
+import { externalKey, externalUrl } from "@/lib/server/media-url";
 import { workspaceFor } from "./workspace";
 import type { ApiEnv } from "./app";
 
@@ -20,11 +21,11 @@ type MediaRow = {
   updated_at: string;
 };
 
-const EXTERNAL_KEY = "external:";
 const SELECT = "id, object_key, filename, alt, caption, title, description, mime_type, file_size, width, height, created_at, updated_at";
 
 export function objectKeyToUrl(objectKey: string) {
-  if (objectKey.startsWith(EXTERNAL_KEY)) return objectKey.slice(EXTERNAL_KEY.length);
+  const external = externalUrl(objectKey);
+  if (external) return external;
   return `/api/media-library/file/${objectKey.split("/").map(encodeURIComponent).join("/")}`;
 }
 
@@ -78,8 +79,8 @@ media.get("/", async (c) => {
   const workspaceId = await requireWorkspace(c);
   if (!workspaceId) return c.json({ error: "Unauthorized" }, 401);
 
-  const page = Math.max(1, Number(c.req.query("page") || 1));
-  const limit = Math.min(90, Math.max(1, Number(c.req.query("limit") || 30)));
+  const page = Math.max(1, Math.floor(Number(c.req.query("page"))) || 1);
+  const limit = Math.min(90, Math.max(1, Math.floor(Number(c.req.query("limit"))) || 30));
   const search = (c.req.query("search") || "").trim();
 
   let where = "workspace_id = ?";
@@ -115,6 +116,10 @@ media.post("/", async (c) => {
   const filename = sanitizeFilename(body?.filename?.trim() || "");
   if (!url || !/^https?:\/\//.test(url) || !filename) return c.json({ error: "url and filename are required" }, 400);
 
+  const existing = await c.env.DB.prepare(`SELECT ${SELECT} FROM media WHERE workspace_id = ? AND object_key IN (?, ?)`)
+    .bind(workspaceId, externalKey(workspaceId, url), `external:${url}`).first<MediaRow>();
+  if (existing) return c.json({ data: toItem(existing) });
+
   const id = crypto.randomUUID();
   await c.env.DB.prepare(
     "INSERT INTO media (id, workspace_id, object_key, filename, alt, caption, title, description, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
@@ -122,7 +127,7 @@ media.post("/", async (c) => {
     .bind(
       id,
       workspaceId,
-      `${EXTERNAL_KEY}${url}`,
+      externalKey(workspaceId, url),
       filename,
       body?.alt ?? null,
       body?.caption ?? null,
@@ -144,11 +149,11 @@ media.post("/batch", async (c) => {
   const ids = [...new Set(body?.ids || [])].slice(0, 100);
   if (ids.length === 0) return c.json({ data: {} });
 
-  const placeholders = ids.map(() => "?").join(", ");
+  // One JSON parameter: D1 allows 100 bound parameters per statement.
   const { results } = await c.env.DB.prepare(
-    `SELECT ${SELECT} FROM media WHERE workspace_id = ? AND id IN (${placeholders})`,
+    `SELECT ${SELECT} FROM media WHERE workspace_id = ? AND id IN (SELECT value FROM json_each(?))`,
   )
-    .bind(workspaceId, ...ids)
+    .bind(workspaceId, JSON.stringify(ids))
     .all<MediaRow>();
 
   const data: Record<string, ReturnType<typeof toItem>> = {};
@@ -161,7 +166,14 @@ media.get("/file/*", async (c) => {
   const object = await c.env.MEDIA.get(key);
   if (!object) return c.json({ error: "Not found" }, 404);
   const headers = new Headers();
-  headers.set("Content-Type", object.httpMetadata?.contentType || "application/octet-stream");
+  // The uploader chose this type and the file shares the dashboard's origin, so
+  // nothing here may run script: SVGs are sandboxed, other active types download.
+  const type = object.httpMetadata?.contentType || "application/octet-stream";
+  headers.set("Content-Type", type);
+  if (!/^application\/pdf\b/i.test(type)) {
+    headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    if (!/^(image|video|audio)\//i.test(type)) headers.set("Content-Disposition", "attachment");
+  }
   headers.set("Cache-Control", "public, max-age=86400");
   return new Response(object.body, { headers });
 });
@@ -201,7 +213,7 @@ media.delete("/:id", async (c) => {
 
   await c.env.DB.prepare("DELETE FROM media WHERE id = ? AND workspace_id = ?")
     .bind(c.req.param("id"), workspaceId).run();
-  if (!row.object_key.startsWith(EXTERNAL_KEY)) {
+  if (!externalUrl(row.object_key)) {
     await c.env.MEDIA.delete(row.object_key).catch(() => {});
   }
   return c.json({ data: { deleted: true } });
@@ -211,8 +223,8 @@ media.post("/upload", async (c) => {
   const workspaceId = await requireWorkspace(c);
   if (!workspaceId) return c.json({ error: "Unauthorized" }, 401);
 
-  const formData = await c.req.formData();
-  const file = formData.get("file");
+  const formData = await c.req.formData().catch(() => null);
+  const file = formData?.get("file");
   if (!(file instanceof File)) return c.json({ error: "A file is required" }, 400);
 
   const key = `${workspaceId}/${crypto.randomUUID()}/${sanitizeFilename(file.name)}`;
@@ -224,8 +236,8 @@ media.post("/upload/multiple", async (c) => {
   const workspaceId = await requireWorkspace(c);
   if (!workspaceId) return c.json({ error: "Unauthorized" }, 401);
 
-  const formData = await c.req.formData();
-  const files = formData.getAll("images").filter((f): f is File => f instanceof File);
+  const formData = await c.req.formData().catch(() => null);
+  const files = (formData?.getAll("images") ?? []).filter((f): f is File => f instanceof File);
   if (files.length === 0) return c.json({ error: "At least one image is required" }, 400);
 
   const result: { url: string; mediaId: string; filename: string }[] = [];

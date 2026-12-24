@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +34,7 @@ export default function AdminNoticesPage() {
 
   const load = useCallback(async () => {
     const response = await fetch("/api/admin/notices");
-    const payload = await response.json();
+    const payload = await readJson(response);
     if (!response.ok) throw new Error(payload?.error || "Failed to load notices");
     setNotices(payload.data.notices);
     setLoading(false);
@@ -42,7 +43,7 @@ export default function AdminNoticesPage() {
   useEffect(() => {
     fetch("/api/admin/notices")
       .then(async (response) => {
-        const payload = await response.json();
+        const payload = await readJson(response);
         if (!response.ok) throw new Error(payload?.error || "Failed to load notices");
         setNotices(payload.data.notices);
       })
@@ -57,7 +58,7 @@ export default function AdminNoticesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...form, startsAt: form.startsAt || null, endsAt: form.endsAt || null }),
     });
-    const payload = await response.json();
+    const payload = await readJson(response);
     if (!response.ok) return toast.error(payload?.error || "Failed to save notice");
     toast.success(editingId ? "Notice updated" : "Notice created");
     setEditingId(null);

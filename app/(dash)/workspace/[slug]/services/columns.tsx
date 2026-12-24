@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import { readJson } from "@/lib/read-json";
 import {
   Copy,
   Edit,
@@ -54,7 +55,7 @@ const deleteInfoPage = async (id: string) => {
       cache: "no-store",
     },
   );
-  const data = await response.json();
+  const data = await readJson(response);
   if (response.ok) {
     toast.success("Service deleted");
   } else {

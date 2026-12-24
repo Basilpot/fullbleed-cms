@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function ApiAccessPage() {
   async function create() {
     const response = await fetch("/api/keys", { method: "POST" });
     if (!response.ok) return toast.error("Could not create API key");
-    const { data } = (await response.json()) as { data: { id: string; prefix: string; created_at: string; revoked_at: string | null; key: string } };
+    const { data } = (await readJson(response)) as { data: { id: string; prefix: string; created_at: string; revoked_at: string | null; key: string } };
     setCreated(data.key);
     setKeys((current) => [{ id: data.id, prefix: data.prefix, created_at: data.created_at, revoked_at: null }, ...current]);
     toast.success("API key created");
@@ -54,8 +55,9 @@ export default function ApiAccessPage() {
 
   useEffect(() => {
     fetch("/api/keys").then(async (response) => {
-      if (!response.ok) throw new Error("API key list not connected");
-      return response.json();
+      if (response.status === 403) throw new Error("Only workspace owners can manage API keys.");
+      if (!response.ok) throw new Error("Could not load API keys.");
+      return readJson(response);
     }).then((payload) => setKeys(((payload as { data?: ApiKey[] }).data) ?? [])).catch((reason) => setError(reason.message));
   }, []);
 
@@ -63,7 +65,7 @@ export default function ApiAccessPage() {
     <PageHeader title="API Access" description="Publishable API keys for client websites." />
     <div className="flex justify-between gap-3">
       <p className="max-w-xl text-sm text-muted-foreground">Keys authenticate your site&apos;s calls to the public content API. Send them as <code className="rounded bg-muted px-1 py-0.5 text-xs">Authorization: Bearer kb_pub_…</code> from your site.</p>
-      <Button onClick={create}>Create API key</Button>
+      <Button onClick={create} disabled={!!error}>Create API key</Button>
     </div>
     <div className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden="true" />

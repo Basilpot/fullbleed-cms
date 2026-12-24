@@ -45,6 +45,7 @@ export function useDraft<T = any>(
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const restoreTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const restoredRef = useRef(false);
+  const unsavedRef = useRef(false);
 
   const save = useCallback(() => {
     try {
@@ -56,10 +57,12 @@ export function useDraft<T = any>(
 
   const clear = useCallback(() => {
     removeDraft(draftKey);
+    unsavedRef.current = false;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
   }, [draftKey]);
 
   const debouncedSave = useCallback(() => {
+    unsavedRef.current = true;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(save, delay);
   }, [save, delay]);
@@ -82,6 +85,7 @@ export function useDraft<T = any>(
   }, [draftKey]);
 
   const warnBeforeUnload = useCallback((e: BeforeUnloadEvent) => {
+    if (!unsavedRef.current) return;
     e.preventDefault();
     e.returnValue = "";
   }, []);

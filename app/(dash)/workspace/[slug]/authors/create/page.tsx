@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { readJson } from "@/lib/read-json";
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export default function AddOrEditAuthor() {
         const res = await fetch(
           `/api/authors/${authorId}`,
         );
-        const data = await res.json();
+        const data = await readJson(res);
 
         if (!res.ok) throw new Error(data.message || "Failed to load author");
 
@@ -94,7 +95,7 @@ export default function AddOrEditAuthor() {
         body: JSON.stringify(payload),
       });
 
-      const result = await res.json();
+      const result = await readJson(res);
 
       if (!res.ok) {
         setMessage(result.message || "Error submitting form");

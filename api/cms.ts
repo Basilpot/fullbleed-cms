@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
-import { workspaceFor } from "./workspace";
-import { hashPassword, verifyPassword } from "@/lib/server/auth";
+import { externalKey } from "@/lib/server/media-url";
+import { sessionToken, workspaceFor } from "./workspace";
+import { hashPassword, MIN_PASSWORD_LENGTH, sha256, verifyPassword } from "@/lib/server/auth";
 import { objectKeyToUrl } from "./media";
 import type { ApiEnv } from "./app";
 
@@ -277,7 +278,7 @@ cms.patch("/tags/:id", async (c) => {
 cms.delete("/tags/:id", async (c) => {
   const session = await workspaceFor(c);
   if (!session) return c.json({ error: "Unauthorized" }, 401);
-  await c.env.DB.prepare("DELETE FROM content_tags WHERE tag_id = ?").bind(c.req.param("id")).run();
+  // content_tags rows go with it (ON DELETE CASCADE).
   const result = await c.env.DB.prepare("DELETE FROM tags WHERE id = ? AND workspace_id = ?").bind(c.req.param("id"), session.workspace_id).run();
   if (!result.meta.changes) return c.json({ message: "Tag not found" }, 404);
   return c.json({ message: "Tag deleted" });
@@ -302,7 +303,7 @@ cms.get("/info-page/categories", async (c) => {
   const url = new URL(c.req.url);
   const { page, limit, offset } = pagination(url);
   const [list, count] = await c.env.DB.batch([
-    c.env.DB.prepare("SELECT c.id, c.name, c.slug, c.created_at, c.updated_at, SUM(CASE WHEN co.kind = 'page' THEN 1 ELSE 0 END) AS info_pages, SUM(CASE WHEN co.kind = 'post' THEN 1 ELSE 0 END) AS blogs FROM categories c LEFT JOIN content co ON co.category_id = c.id LEFT JOIN media m ON m.id = co.cover_media_id WHERE c.workspace_id = ? GROUP BY c.id ORDER BY c.created_at DESC LIMIT ? OFFSET ?").bind(session.workspace_id, limit, offset),
+    c.env.DB.prepare("SELECT c.id, c.name, c.slug, c.created_at, c.updated_at, SUM(CASE WHEN co.kind = 'page' THEN 1 ELSE 0 END) AS info_pages, SUM(CASE WHEN co.kind = 'post' THEN 1 ELSE 0 END) AS blogs FROM categories c LEFT JOIN content co ON co.category_id = c.id AND co.deleted_at IS NULL WHERE c.workspace_id = ? GROUP BY c.id ORDER BY c.created_at DESC LIMIT ? OFFSET ?").bind(session.workspace_id, limit, offset),
     c.env.DB.prepare("SELECT COUNT(*) AS total FROM categories WHERE workspace_id = ?").bind(session.workspace_id),
   ]);
   const rows = list.results as Record<string, unknown>[];
@@ -413,20 +414,25 @@ cms.get("/info-page/:id", async (c) => {
   return c.json({ data: { infoPage: serializeInfoPage(row as Record<string, unknown>) } });
 });
 
+async function categoryExists(c: Context<ApiEnv>, workspaceId: string, categoryId: string) {
+  return Boolean(await c.env.DB.prepare("SELECT 1 FROM categories WHERE id = ? AND workspace_id = ?").bind(categoryId, workspaceId).first());
+}
+
 async function saveInfoPage(c: Context<ApiEnv>, session: Session, id?: string) {
   const body = await c.req.json().catch(() => null) as { title?: string; slug?: string; content?: string; coverImage?: string; metaTitle?: string; metaDescription?: string; published?: boolean; infoPageCategoryId?: string | null } | null;
   const slug = slugify(body?.slug ?? "");
   if (!body?.title?.trim() || !slug) return c.json({ message: "title is required" }, 400);
+  if (body.infoPageCategoryId && !await categoryExists(c, session.workspace_id, body.infoPageCategoryId)) return c.json({ message: "Category not found" }, 400);
   const coverMediaId = await mediaIdFromUrl(c, session.workspace_id, body.coverImage);
   const status = body.published ? "published" : "draft";
-  const publishedAt = body.published ? (new Date().toISOString()) : null;
+  const now = body.published ? new Date().toISOString() : null;
   if (id) {
-    const result = await c.env.DB.prepare("UPDATE content SET title = ?, slug = ?, body_html = ?, cover_media_id = ?, meta_title = ?, meta_description = ?, status = ?, published_at = ?, category_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND workspace_id = ? AND kind = 'page'")
-      .bind(body.title.trim(), slug, body.content ?? "", coverMediaId, body.metaTitle ?? null, body.metaDescription ?? null, status, publishedAt, body.infoPageCategoryId || null, id, session.workspace_id).run();
+    const result = await c.env.DB.prepare("UPDATE content SET title = ?, slug = ?, body_html = ?, cover_media_id = ?, meta_title = ?, meta_description = ?, status = ?, published_at = CASE WHEN ? IS NULL THEN NULL ELSE COALESCE(published_at, ?) END, category_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND workspace_id = ? AND kind = 'page'")
+      .bind(body.title.trim(), slug, body.content ?? "", coverMediaId, body.metaTitle ?? null, body.metaDescription ?? null, status, now, now, body.infoPageCategoryId || null, id, session.workspace_id).run();
     if (!result.meta.changes) return c.json({ message: "Info page not found" }, 404);
   } else {
     await c.env.DB.prepare("INSERT INTO content (id, workspace_id, kind, title, slug, body_html, cover_media_id, meta_title, meta_description, status, published_at, category_id) VALUES (?, ?, 'page', ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), session.workspace_id, body.title.trim(), slug, body.content ?? "", coverMediaId, body.metaTitle ?? null, body.metaDescription ?? null, status, publishedAt, body.infoPageCategoryId || null).run();
+      .bind(crypto.randomUUID(), session.workspace_id, body.title.trim(), slug, body.content ?? "", coverMediaId, body.metaTitle ?? null, body.metaDescription ?? null, status, now, body.infoPageCategoryId || null).run();
   }
   return c.json({ data: { saved: true } }, id ? 200 : 201);
 }
@@ -538,6 +544,7 @@ async function saveBlog(c: Context<ApiEnv>, session: Session, slug?: string) {
   const body = await c.req.json().catch(() => null) as { title?: string; slug?: string; content?: string; coverImage?: string; category?: string | null; metaTitle?: string; metaDescription?: string; tags?: string; published?: boolean; publishedAt?: string; authorId?: string | null } | null;
   const newSlug = slugify(body?.slug ?? "");
   if (!body?.title?.trim() || !newSlug) return c.json({ message: "title is required" }, 400);
+  if (body.category && !await categoryExists(c, session.workspace_id, body.category)) return c.json({ message: "Category not found" }, 400);
   const coverMediaId = await mediaIdFromUrl(c, session.workspace_id, body.coverImage);
   const status = body.published ? "published" : "draft";
   const publishedAt = body.publishedAt && body.published ? body.publishedAt : (body.published ? new Date().toISOString() : null);
@@ -604,7 +611,7 @@ cms.delete("/blogs/:id", async (c) => {
   const url = new URL(c.req.url);
   const id = c.req.param("id");
   if (url.searchParams.get("permanent") === "true") {
-    await c.env.DB.prepare("DELETE FROM content_tags WHERE content_id = ?").bind(id).run();
+    // content_tags rows go with it (ON DELETE CASCADE).
     const result = await c.env.DB.prepare("DELETE FROM content WHERE id = ? AND workspace_id = ? AND kind = 'post'").bind(id, session.workspace_id).run();
     if (!result.meta.changes) return c.json({ message: "Blog not found" }, 404);
   } else {
@@ -620,19 +627,6 @@ cms.patch("/blogs/restore/:id", async (c) => {
   const result = await c.env.DB.prepare("UPDATE content SET deleted_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND workspace_id = ? AND kind = 'post'").bind(c.req.param("id"), session.workspace_id).run();
   if (!result.meta.changes) return c.json({ message: "Blog not found" }, 404);
   return c.json({ message: "Blog restored" });
-});
-
-/* ------------------------------ Media batch ----------------------------- */
-
-cms.post("/media/batch", async (c) => {
-  const session = await workspaceFor(c);
-  if (!session) return c.json({ error: "Unauthorized" }, 401);
-  const body = await c.req.json().catch(() => null) as { ids?: string[] } | null;
-  const ids = (body?.ids ?? []).slice(0, 100);
-  if (!ids.length) return c.json({ data: {} });
-  const placeholders = ids.map(() => "?").join(", ");
-  const { results } = await c.env.DB.prepare(`SELECT id, alt, title, caption FROM media WHERE workspace_id = ? AND id IN (${placeholders})`).bind(session.workspace_id, ...ids).all<{ id: string; alt: string | null; title: string | null; caption: string | null }>();
-  return c.json({ data: Object.fromEntries(results.map((row) => [row.id, { alt: row.alt, title: row.title, caption: row.caption }])) });
 });
 
 /* ------------------------------ Site config ----------------------------- */
@@ -671,15 +665,22 @@ cms.patch("/admin/me", async (c) => {
   if (!session) return c.json({ error: "Unauthorized" }, 401);
   const body = await c.req.json().catch(() => null) as { username?: string; email?: string; currentPassword?: string; newPassword?: string } | null;
   if (!body?.username?.trim() || !body.email?.trim()) return c.json({ message: "username and email are required" }, 400);
+  const email = body.email.trim().toLowerCase();
+  if (body.newPassword && body.newPassword.length < MIN_PASSWORD_LENGTH) return c.json({ message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters` }, 400);
   const user = await c.env.DB.prepare("SELECT password_hash FROM users WHERE id = ?").bind(session.user_id).first<{ password_hash: string | null }>();
-  if (body.newPassword) {
+  // The email is the login, so changing it needs the password just as a new password does.
+  if (body.newPassword || email !== session.email.toLowerCase()) {
     if (!body.currentPassword) return c.json({ message: "Current password is required" }, 400);
     const valid = user?.password_hash ? await verifyPassword(body.currentPassword, user.password_hash) : false;
     if (!valid) return c.json({ message: "Current password is incorrect" }, 400);
   }
   try {
-    await c.env.DB.prepare("UPDATE users SET name = ?, email = ?, password_hash = COALESCE(?, password_hash), updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-      .bind(body.username.trim(), body.email.trim().toLowerCase(), body.newPassword ? await hashPassword(body.newPassword) : null, session.user_id).run();
+    const update = c.env.DB.prepare("UPDATE users SET name = ?, email = ?, password_hash = COALESCE(?, password_hash), updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .bind(body.username.trim(), email, body.newPassword ? await hashPassword(body.newPassword) : null, session.user_id);
+    // A new password signs out every other device.
+    await c.env.DB.batch(body.newPassword
+      ? [update, c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(session.user_id, await sha256(sessionToken(c) ?? ""))]
+      : [update]);
   } catch {
     return c.json({ message: "Email already in use" }, 409);
   }
@@ -729,8 +730,7 @@ cms.get("/admin/analytics", async (c) => {
 async function mediaIdFromUrl(c: Context<ApiEnv>, workspaceId: string, url?: string) {
   if (!url) return null;
   const key = url.replace(/^\/api\/media-library\/file\//, "");
-  const row = await c.env.DB.prepare("SELECT id FROM media WHERE workspace_id = ? AND object_key = ?").bind(workspaceId, key).first<{ id: string }>();
-  if (row) return row.id;
-  const external = await c.env.DB.prepare("SELECT id FROM media WHERE workspace_id = ? AND object_key = ?").bind(workspaceId, `external:${url}`).first<{ id: string }>();
-  return external?.id ?? null;
+  const row = await c.env.DB.prepare("SELECT id FROM media WHERE workspace_id = ? AND object_key IN (?, ?, ?)")
+    .bind(workspaceId, key, externalKey(workspaceId, url), `external:${url}`).first<{ id: string }>();
+  return row?.id ?? null;
 }

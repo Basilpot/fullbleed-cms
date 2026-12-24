@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
+import { readJson } from "@/lib/read-json";
 import { useForm } from "react-hook-form";
 import { PageHeader } from "@/components/page-header";
 import { useSearchParams } from "next/navigation";
@@ -30,9 +31,10 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Edit3, LucidePlus, Trash2Icon } from "lucide-react";
 
 import { DataTable } from "@/components/ui/data-table";
-import { TPagination } from "@/app/(dash)/types/pagination";
+import type { TPagination } from "@/components/ui/data-table";
 import { TipTapField } from "@/components/posts/tiptap-field";
 import { resolveMediaHtml } from "@/lib/resolve-media-html";
+import { htmlToText } from "@/lib/html-to-text";
 import { useSlugAutoFill } from "@/lib/useSlugAutoFill";
 
 type TagForm = {
@@ -75,7 +77,7 @@ export default function Tags() {
       });
 
       if (!res.ok) throw new Error();
-      const data = await res.json();
+      const data = await readJson(res);
 
       setTags(data?.data?.tags ?? []);
       setPagination(data?.data?.pagination);
@@ -126,7 +128,7 @@ export default function Tags() {
       body: JSON.stringify(payload),
     });
 
-    const resJson = await res.json();
+    const resJson = await readJson(res);
 
     if (res.ok) {
       toast.success(
@@ -146,7 +148,7 @@ export default function Tags() {
       credentials: "include",
     });
 
-    const data = await res.json();
+    const data = await readJson(res);
 
     if (res.ok) {
       toast.success(data?.message || "Tag deleted");
@@ -183,12 +185,7 @@ export default function Tags() {
       cell: ({ row }) => (
         <div className="max-w-xs truncate">
           {row.original.description ? (
-            <div
-              className="[&_p]:mb-0 [&_p]:inline"
-              dangerouslySetInnerHTML={{
-                __html: row.original.description,
-              }}
-            />
+            htmlToText(row.original.description)
           ) : (
             "—"
           )}

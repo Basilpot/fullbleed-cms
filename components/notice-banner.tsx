@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import Link from "next/link";
 
 type Notice = {
@@ -23,7 +24,7 @@ export function NoticeBanner() {
 
   useEffect(() => {
     fetch("/api/notices/active")
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => response.ok ? readJson(response) : null)
       .then((payload) => setNotices(payload?.data?.notices ?? []))
       .catch(() => undefined);
   }, []);

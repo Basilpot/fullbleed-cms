@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
@@ -43,7 +44,7 @@ export default function MembersPage() {
 
   async function load() {
     const res = await fetch(membersUrl(), { credentials: "include" });
-    const data = await res.json();
+    const data = await readJson(res);
     if (!res.ok) {
       toast.error(data?.error || "Failed to load members");
       return;
@@ -56,7 +57,7 @@ export default function MembersPage() {
     if (!slug) return;
     fetch(membersUrl(), { credentials: "include" })
       .then(async (res) => {
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data?.error || "Failed to load members");
         setMembers(data?.data?.members ?? []);
       })
@@ -74,7 +75,7 @@ export default function MembersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: newName, email: newEmail, password: newPassword, role: newRole }),
     });
-    const payload = await res.json();
+    const payload = await readJson(res);
     setAdding(false);
     if (!res.ok) {
       toast.error(payload?.error || "Could not add member");
@@ -120,7 +121,7 @@ export default function MembersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ role }),
     });
-    const payload = await res.json();
+    const payload = await readJson(res);
     if (!res.ok) {
       toast.error(payload?.error || "Failed to update role");
       return;
@@ -131,7 +132,7 @@ export default function MembersPage() {
 
   async function removeMember(member: Member) {
     const res = await fetch(membersUrl(`/${member.id}`), { method: "DELETE", credentials: "include" });
-    const payload = await res.json();
+    const payload = await readJson(res);
     if (!res.ok) {
       toast.error(payload?.error || "Failed to remove member");
       return;

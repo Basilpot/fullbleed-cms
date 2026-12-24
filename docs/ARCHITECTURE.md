@@ -162,16 +162,16 @@ point any of them at the reported port
   :3000; if `/api/*` responses start looking foreign (Express "Cannot GET...",
   `{"site":"localhost"}` health echoes), kill whatever squats on the port —
   fullbleed never proxies anywhere.
-- LSP errors like `Cannot find module '@/components/...'` or `Uint8Array`/
-  `BufferSource` in `lib/server/auth.ts` are stale/non-gating; `pnpm build` is
-  the source of truth. Grep output sometimes mangles `log`→`n` on this machine;
+- `pnpm typecheck` is clean and must stay so. Parse responses in client code with
+  `readJson` (`lib/read-json.ts`): the Workers types make `res.json()` `unknown`. Grep output sometimes mangles `log`→`n` on this machine;
   confirm strings by reading the file.
 
 ## Change checklist
 
-1. Edit code, then `pnpm exec eslint <files>` (0 errors required; old warnings OK).
+1. Edit code, then `pnpm exec eslint <files>` (0 errors required; old warnings OK) and `pnpm typecheck`.
 2. `pnpm build` (import errors here are real).
-3. `pnpm start`, then run `./scripts/members-check.sh http://localhost:<port>`.
+3. `pnpm start`, then run `./scripts/members-check.sh http://localhost:<port>`
+   and `./scripts/pages-check.sh http://localhost:<port>`.
 4. Confirm the affected page in `pnpm dev` (restart it if you renamed/moved files).
 5. Migrations: write `migrations/NNNN_name.sql`, apply with
    `pnpm exec wrangler d1 migrations apply fullbleed --local`.

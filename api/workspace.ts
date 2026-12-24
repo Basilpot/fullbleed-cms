@@ -20,10 +20,14 @@ function requestedSlug(c: Context<ApiEnv>) {
   }
 }
 
+export function sessionToken(c: Context<ApiEnv>) {
+  return c.req.header("cookie")?.match(/(?:^|;\s*)fullbleed_session=([^;]+)/)?.[1];
+}
+
 // Scopes to `slug`, else to the workspace the request names (see requestedSlug),
 // else falls back to the caller's default workspace (owned first, then newest).
 export async function workspaceFor(c: Context<ApiEnv>, slug?: string) {
-  const token = c.req.header("cookie")?.match(/(?:^|;\s*)fullbleed_session=([^;]+)/)?.[1];
+  const token = sessionToken(c);
   if (!token) return null;
   const scoped = (slug ?? requestedSlug(c))?.trim().toLowerCase() || null;
   return c.env.DB.prepare(
@@ -37,5 +41,5 @@ export async function workspaceFor(c: Context<ApiEnv>, slug?: string) {
      ORDER BY memberships.role = 'owner' DESC, memberships.created_at DESC, memberships.rowid DESC LIMIT 1`,
   )
     .bind(await sha256(token), scoped, scoped)
-    .first<{ workspace_id: string; user_id: string; role: "owner" | "editor"; email: string; workspace_slug: string }>();
+    .first<{ workspace_id: string; user_id: string; role: "owner" | "editor"; email: string }>();
 }

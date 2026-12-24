@@ -3,6 +3,22 @@
 All notable changes to the dashboard are documented here.
 Format: `## YYYY-MM-DD` sections with `- bullet` entries.
 
+## 2026-12-24
+
+- **Security.** A workspace could strip tags from another workspace's posts, and use its
+  categories; both are refused. Uploaded HTML and SVG files, tag descriptions and embeds
+  can no longer run scripts in the dashboard.
+- **Account.** Changing your email now needs your current password. New passwords must be
+  at least 12 characters, and changing yours signs out your other devices.
+- **API keys are owner-only.** Editors can no longer see, create or revoke them.
+- **Publish dates stay put.** Editing a published service no longer resets its publish date.
+- **Clearer errors.** Reusing a slug says so instead of failing with a server error.
+- **Public API.** Covers added by URL now come back as working links, and authors include
+  `image`.
+- **Drafts stay in their workspace.** An unsaved draft no longer appears in another
+  workspace's editor. Drafts left unsaved before this update are not restored.
+- **Dependencies updated**, clearing 145 of 146 known vulnerabilities.
+
 ## 2026-10-13
 
 - **Team order.** Each team member now has a position (the # column on the Team page).

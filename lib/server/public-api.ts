@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { externalUrl } from "./media-url";
 
 type ApiKeyWorkspace = { workspace_id: string; media_url: string };
 
@@ -82,7 +83,7 @@ function serialize(row: Record<string, unknown>, mediaUrl: string) {
     metaTitle: row.meta_title,
     metaDescription: row.meta_description,
     canonicalUrl: row.canonical_url,
-    coverImage: coverKey ? `${mediaUrl}/${coverKey}` : null,
+    coverImage: coverKey ? externalUrl(coverKey) ?? `${mediaUrl}/${coverKey}` : null,
     author: row.author_id ? { id: row.author_id, name: row.author_name, slug: row.author_slug } : null,
     category: row.category_id ? { id: row.category_id, name: row.category_name, slug: row.category_slug } : null,
     createdAt: row.created_at,
@@ -155,10 +156,13 @@ async function getContent(workspace: ApiKeyWorkspace, kind: "page" | "service" |
 }
 
 async function taxonomy(workspace: ApiKeyWorkspace, table: "authors" | "categories" | "tags") {
-  const fields = table === "authors" ? "id, name, slug, bio AS description, image_media_id" : "id, name, slug, description";
+  const fields = table === "authors" ? "id, name, slug, bio AS description, image_media_id, image_url" : "id, name, slug, description";
   const { results } = await env.DB.prepare(`SELECT ${fields} FROM ${table} WHERE workspace_id = ? ORDER BY name`)
-    .bind(workspace.workspace_id).all();
-  return json({ data: results });
+    .bind(workspace.workspace_id).all<Record<string, unknown>>();
+  if (table !== "authors") return json({ data: results });
+  return json({
+    data: results.map(({ image_url, ...author }) => ({ ...author, image: absoluteMedia(image_url, workspace.media_url) ?? null })),
+  });
 }
 
 async function team(workspace: ApiKeyWorkspace) {
