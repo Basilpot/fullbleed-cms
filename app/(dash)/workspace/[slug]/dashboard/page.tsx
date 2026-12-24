@@ -59,11 +59,11 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <PageHeader title="Dashboard" description="Content overview" />
-        <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
+      <div className="space-y-2">
+        <PageHeader title="Dashboard" description="Overview of your workspace" />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="rounded-xl bg-card p-4 space-y-3">
+            <div key={i} className="rounded-panel bg-card p-4 space-y-3">
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-8 w-16" />
               <Skeleton className="h-3 w-32" />
@@ -75,7 +75,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <PageHeader
         title="Dashboard"
         description="Overview of your workspace"
@@ -88,85 +88,94 @@ export default function Dashboard() {
         </div>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Content</h2>
-        <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
+      <section className="space-y-2">
+        <h2 className="px-6 pt-10 pb-3 text-4xl leading-11 font-[475]">Content</h2>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
             title="Total Content"
             description="Posts and pages combined"
             value={stats?.contentTotal}
             icon={LucideFileText}
+            tone={0}
           />
           <StatCard
             title="Published"
             description="Live on your site"
             value={stats?.contentPublished}
             icon={LucideCheckCircle2}
+            tone={1}
           />
           <StatCard
             title="Drafts"
             description="Not yet published"
             value={stats?.contentDraft}
             icon={LucidePenLine}
+            tone={2}
           />
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Posts & pages</h2>
-        <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
-          <Link href={`/workspace/${slug}/posts`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
+      <section className="space-y-2">
+        <h2 className="px-6 pt-10 pb-3 text-4xl leading-11 font-[475]">Posts & pages</h2>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-2">
+          <Link href={`/workspace/${slug}/posts`} className="group/stat state-layer relative rounded-panel outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Posts"
               description="Articles and posts"
               value={stats?.posts}
               icon={LucideNewspaper}
+              tone={3}
             />
           </Link>
-          <Link href={`/workspace/${slug}/services`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
+          <Link href={`/workspace/${slug}/services`} className="group/stat state-layer relative rounded-panel outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Services"
               description="Static pages like about and contact"
               value={stats?.services}
               icon={LucideLayers}
+              tone={0}
             />
           </Link>
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Library</h2>
-        <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
-          <Link href={`/workspace/${slug}/media`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
+      <section className="space-y-2">
+        <h2 className="px-6 pt-10 pb-3 text-4xl leading-11 font-[475]">Library</h2>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <Link href={`/workspace/${slug}/media`} className="group/stat state-layer relative rounded-panel outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Media Files"
               description="Uploaded images and documents"
               value={stats?.media}
               icon={LucideImage}
+              tone={1}
             />
           </Link>
-          <Link href={`/workspace/${slug}/authors`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
+          <Link href={`/workspace/${slug}/authors`} className="group/stat state-layer relative rounded-panel outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Authors"
               description="Content contributors"
               value={stats?.authors}
               icon={LucideContact2}
+              tone={2}
             />
           </Link>
-          <Link href={`/workspace/${slug}/categories`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
+          <Link href={`/workspace/${slug}/categories`} className="group/stat state-layer relative rounded-panel outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Categories"
               description="Group content for navigation"
               value={stats?.categories}
               icon={LucideFolder}
+              tone={3}
             />
           </Link>
-          <Link href={`/workspace/${slug}/tags`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
+          <Link href={`/workspace/${slug}/tags`} className="group/stat state-layer relative rounded-panel outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Tags"
               description="Label content for filtering"
               value={stats?.tags}
               icon={LucideTag}
+              tone={0}
             />
           </Link>
         </div>

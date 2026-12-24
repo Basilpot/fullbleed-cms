@@ -171,7 +171,7 @@ export default function MediaLibraryPage() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div>
         <PageHeader
           title="Media Library"
           description="Upload and manage images used across the site"
@@ -209,18 +209,18 @@ export default function MediaLibraryPage() {
         </PageHeader>
       </div>
 
-      <div className="flex items-center gap-2 mb-4">
+      <div className="mb-2 flex items-center justify-between gap-2 rounded-panel bg-card p-3">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search by filename, alt, caption..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-full border-transparent bg-surface-high pl-12"
+            className="h-12 rounded-full bg-surface-lowest pl-12"
           />
         </div>
         <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
-          <SelectTrigger className="w-24">
+          <SelectTrigger size="sm" className="w-24" aria-label="Images per page">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -232,9 +232,9 @@ export default function MediaLibraryPage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {Array.from({ length: limit > 12 ? 12 : limit }).map((_, i) => (
-            <div key={i} className="aspect-square rounded-md bg-surface-highest animate-pulse" />
+            <div key={i} className="aspect-square rounded-panel bg-surface-highest animate-pulse" />
           ))}
         </div>
       ) : media.length === 0 ? (
@@ -247,52 +247,52 @@ export default function MediaLibraryPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {media.map((item) => (
               <div
                 key={item.id}
-                className="group relative aspect-square rounded-md overflow-hidden ring-1 ring-inset ring-border bg-white"
+                className="group relative aspect-square rounded-panel overflow-hidden bg-card"
               >
                 <GalleryImage
                   src={item.url}
                   alt={item.alt || item.filename}
                   className="object-cover w-full h-full"
                 />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end p-2">
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end p-4">
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity w-full">
                     <div className="flex gap-1 mb-1">
                       <Button
                         variant="secondary"
                         size="icon"
-                        className="h-7 w-7 bg-white/90 hover:bg-white text-foreground"
+                        className="size-10"
                         onClick={() => openEdit(item)}
                       >
-                        <Pencil className="h-3 w-3" />
+                        <Pencil className="size-5" />
                       </Button>
                       <Button
                         variant="destructive"
                         size="icon"
-                        className="h-7 w-7 bg-destructive/90 hover:bg-destructive"
+                        className="size-10"
                         onClick={() => {
                           setDeleteConfirm(item);
                           setDeleteDialogOpen(true);
                         }}
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="size-5" />
                       </Button>
                     </div>
                     <p className="text-white text-xs truncate leading-tight font-medium">
                       {item.filename}
                     </p>
                     {(item.alt || item.caption) && (
-                      <p className="text-white/70 text-[10px] truncate leading-tight">
+                      <p className="text-white/70 text-xs truncate leading-tight">
                         {item.alt || item.caption}
                       </p>
                     )}
                   </div>
                 </div>
                 <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded">
+                  <span className="text-xs bg-black/60 text-white px-1.5 py-0.5 rounded">
                     {item.width && item.height
                       ? `${item.width}\u00d7${item.height}`
                       : formatFileSize(item.fileSize)}
@@ -336,7 +336,7 @@ export default function MediaLibraryPage() {
             <SheetTitle className="text-foreground">Edit Image Metadata</SheetTitle>
           </SheetHeader>
           {editingMedia && (
-            <div className="flex-1 space-y-4 overflow-y-auto px-4">
+            <div className="flex-1 space-y-4 overflow-y-auto px-6">
               <div className="flex gap-4">
                 <div className="w-32 h-32 rounded-md overflow-hidden border border-border shrink-0 bg-surface-low">
                   <img

@@ -311,7 +311,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                         key={item.id}
                         type="button"
                         onClick={() => toggleSelect(item)}
-                        className={`relative aspect-square rounded-md overflow-hidden ring-1 ring-inset bg-white transition-all cursor-pointer ${
+                        className={`relative aspect-square rounded-md overflow-hidden ring-1 ring-inset bg-card transition-all cursor-pointer ${
                           isSelected ? "ring-2 ring-primary" : "ring-border hover:ring-foreground"
                         }`}
                       >
@@ -321,7 +321,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                           className="object-cover w-full h-full"
                         />
                         {isSelected && (
-                          <div className="absolute top-1 right-1 bg-primary text-white rounded-full p-0.5">
+                          <div className="absolute top-1 right-1 bg-primary text-primary-foreground rounded-full p-0.5">
                             <Check className="h-3 w-3" />
                           </div>
                         )}
@@ -460,7 +460,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                 Cancel
               </Button>
               <Button
-                className="flex-1 rounded-full bg-primary text-white hover:bg-primary/90"
+                className="flex-1"
                 onClick={handleConfirmUpload}
                 disabled={updatingMetadata}
               >
@@ -520,7 +520,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="absolute top-1 right-1 bg-white/80 rounded-full p-1 hover:bg-white transition-colors"
+                    className="absolute top-1 right-1 rounded-full bg-surface-highest p-1.5"
                   >
                     <ExternalLink className="h-3 w-3" />
                   </a>
@@ -588,7 +588,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
             </div>
 
             <Button
-              className="w-full rounded-full bg-primary text-white hover:bg-primary/90"
+              className="w-full"
               onClick={handleAddUrl}
               disabled={addingUrl || !url.trim() || !urlFilename.trim()}
             >

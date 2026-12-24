@@ -127,25 +127,27 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      {searchable && (
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <div className="relative">
-            <Input
-              placeholder={searchPlaceholder}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-md max-w-full rounded-full border-transparent bg-surface-high pl-12"
-            />
-            <LucideSearch className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+      <div className="overflow-hidden rounded-panel border bg-surface-lowest">
+        {(searchable || toolbar) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card p-3">
+            <div className="flex flex-wrap items-center gap-2">{toolbar}</div>
+            {searchable && (
+              <div className="relative w-full sm:w-72">
+                <Input
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="h-12 rounded-full bg-surface-lowest pl-13"
+                />
+                <LucideSearch className="absolute left-4.5 top-1/2 size-6 -translate-y-1/2 text-muted-foreground" />
+              </div>
+            )}
           </div>
-          {toolbar}
-        </div>
-      )}
-
-      <div className="overflow-hidden rounded-lg border bg-surface-lowest">
-        <div className="max-h-[500px] overflow-y-auto">
+        )}
+        <div>
           <Table>
-            <TableHeader className="sticky top-0 z-[1] bg-surface-lowest">
+            <TableHeader className="bg-card">
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id}>
                   {group.headers.map((header) => (
@@ -216,8 +218,8 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+        <p className="text-base text-muted-foreground">
           Showing page {safePage} of {totalPages} · {totalItems} items
         </p>
         <div className="flex items-center gap-3">
@@ -225,7 +227,7 @@ export function DataTable<TData, TValue>({
             value={String(limit)}
             onValueChange={(value) => updateUrl(1, Number(value))}
           >
-            <SelectTrigger size="sm" className="w-22" aria-label="Rows per page">
+            <SelectTrigger size="sm" className="w-24" aria-label="Rows per page">
               <SelectValue />
             </SelectTrigger>
             <SelectContent side="top">
@@ -238,7 +240,7 @@ export function DataTable<TData, TValue>({
           </Select>
           <Button
             variant="outline"
-            size="lg"
+            
             disabled={safePage <= 1}
             onClick={() => updateUrl(safePage - 1, limit)}
           >
@@ -247,7 +249,7 @@ export function DataTable<TData, TValue>({
           </Button>
           <Button
             variant="outline"
-            size="lg"
+            
             disabled={safePage >= totalPages}
             onClick={() => updateUrl(safePage + 1, limit)}
           >

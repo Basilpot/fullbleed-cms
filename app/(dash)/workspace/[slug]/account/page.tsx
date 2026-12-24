@@ -82,27 +82,27 @@ export default function AccountPage() {
 
   if (!me)
     return (
-      <div className="max-w-3xl">
+      <div className="space-y-2">
         <SettingsHeader title="Account" description="Manage your login details." />
         <FormSkeleton />
       </div>
     );
 
   return (
-    <div className="max-w-3xl">
+    <div className="space-y-2">
       <SettingsHeader title="Account" description="Manage your login details." />
 
       <Section title="Profile & password">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Username</Label>
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-2.5">
+            <Label>Username</Label>
             <Input
               value={profile.username}
               onChange={(e) => setProfile({ ...profile, username: e.target.value })}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Login email</Label>
+          <div className="space-y-2.5">
+            <Label>Login email</Label>
             <Input
               type="email"
               value={profile.email}
@@ -114,9 +114,9 @@ export default function AccountPage() {
           <KeyRound className="h-3.5 w-3.5 shrink-0" />
           Changing your email or password needs your current password. New passwords are at least 12 characters and sign out your other devices.
         </div>
-        <div className="grid grid-cols-3 gap-3">
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Current password</Label>
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="space-y-2.5">
+            <Label>Current password</Label>
             <Input
               type="password"
               value={profile.currentPassword}
@@ -124,8 +124,8 @@ export default function AccountPage() {
               autoComplete="current-password"
             />
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">New password</Label>
+          <div className="space-y-2.5">
+            <Label>New password</Label>
             <Input
               type="password"
               value={profile.newPassword}
@@ -133,8 +133,8 @@ export default function AccountPage() {
               autoComplete="new-password"
             />
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Confirm new password</Label>
+          <div className="space-y-2.5">
+            <Label>Confirm new password</Label>
             <Input
               type="password"
               value={profile.confirmPassword}

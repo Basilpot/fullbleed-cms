@@ -145,12 +145,12 @@ export const postsColumns = (slug: string, onChanged: () => void): ColumnDef<Pos
         <Image
           height={100}
           width={100}
-          className="size-12 min-w-12 rounded-sm object-cover"
+          className="size-14 min-w-14 rounded-md object-cover"
           src={getFullImageUrl(row.getValue("coverImage"))}
           alt={row.original.metaTitle}
         />
       ) : (
-        <div className="flex size-12 items-center justify-center rounded-sm bg-surface-highest text-muted-foreground">
+        <div className="flex size-14 items-center justify-center rounded-md bg-surface-highest text-muted-foreground">
           <ImageIcon className="size-5" aria-label="No image" />
         </div>
       );
@@ -249,7 +249,7 @@ function PostActions({ post, slug, onChanged }: { post: Post; slug: string; onCh
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button variant="ghost" size="icon">
             <span className="sr-only">Open menu</span>
             <MoreHorizontal className="h-4 w-4" />
           </Button>

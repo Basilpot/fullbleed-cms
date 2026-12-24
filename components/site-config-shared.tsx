@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/page-header";
 import { uploadMedia } from "@/lib/media";
 import { getFullImageUrl } from "@/lib/getFullImageUrl";
 
@@ -179,13 +179,10 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-4 mt-4">
-      <div className="flex items-center gap-3">
-        <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-        <Separator className="flex-1" />
-      </div>
-      {children}
-    </div>
+    <section className="grid gap-6 rounded-panel bg-card p-6 md:p-10 lg:grid-cols-[1fr_2fr]">
+      <h2 className="text-3xl leading-9 font-[475]">{title}</h2>
+      <div className="min-w-0 space-y-5">{children}</div>
+    </section>
   );
 }
 
@@ -197,8 +194,8 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+    <div className="space-y-2.5">
+      <Label>{label}</Label>
       {children}
     </div>
   );
@@ -298,10 +295,7 @@ export function SettingsHeader({
   description: string;
 }) {
   return (
-    <div className="mb-8">
-      <h1 className="text-[28px] leading-9 font-normal">{title}</h1>
-      <p className="text-sm text-muted-foreground mt-1">{description}</p>
-    </div>
+    <PageHeader title={title} description={description} />
   );
 }
 
@@ -313,7 +307,7 @@ export function SaveBar({
   onDiscard: () => void;
 }) {
   return (
-    <div className="sticky bottom-0 mt-8 border-t bg-background py-4 flex justify-end gap-2">
+    <div className="sticky bottom-24 z-10 flex justify-end gap-2 rounded-full bg-surface-high p-3 shadow-3 md:bottom-2">
       <Button type="button" variant="outline" onClick={onDiscard}>
         Discard
       </Button>

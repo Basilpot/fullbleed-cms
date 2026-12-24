@@ -37,7 +37,7 @@ export default function SettingsPage() {
 
   if (loading || !draft)
     return (
-      <div className="max-w-3xl">
+      <div className="space-y-2">
         <SettingsHeader title="Settings" description="Business details shown on your website." />
         <FormSkeleton />
       </div>
@@ -52,7 +52,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-3xl">
+    <div className="space-y-2">
       <SettingsHeader
         title="Settings"
         description="Business details shown on your website."
@@ -60,7 +60,7 @@ export default function SettingsPage() {
 
       <form onSubmit={onSubmit} className="space-y-2">
         <Section title="Business">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-5 md:grid-cols-2">
             <Field label="Business name">
               <Input value={draft.name} onChange={(e) => set("name", e.target.value)} />
             </Field>
@@ -74,7 +74,7 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="Contact">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-5 md:grid-cols-2">
             <Field label="Contact email">
               <Input type="email" value={draft.email} onChange={(e) => set("email", e.target.value)} />
             </Field>
@@ -120,7 +120,7 @@ export default function SettingsPage() {
             size="sm"
             onClick={() => set("phoneNumbers", [...draft.phoneNumbers, { key: "", value: "" }])}
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add number
           </Button>
         </Section>
@@ -129,7 +129,7 @@ export default function SettingsPage() {
           <Field label="Full address">
             <Input value={draft.fullAddress} onChange={(e) => set("fullAddress", e.target.value)} />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-5 md:grid-cols-2">
             {ADDRESS_FIELDS.map(([key, label]) => (
               <Field key={key} label={label}>
                 <Input
@@ -199,7 +199,7 @@ export default function SettingsPage() {
               className="mt-2"
               onClick={() => set("socials", [...draft.socials, { platform: "", url: "" }])}
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add link
             </Button>
           </Field>

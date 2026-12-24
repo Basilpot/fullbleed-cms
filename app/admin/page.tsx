@@ -84,10 +84,10 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="text-[28px] leading-9 font-normal">Users</h1>
-          <p className="text-sm text-muted-foreground">Manage access and moderation of all registered accounts.</p>
+          <h1 className="text-5xl leading-[1.09] font-[475] md:text-7xl">Users</h1>
+          <p className="mt-3 text-lg text-muted-foreground">Manage access and moderation of all registered accounts.</p>
         </div>
         <form
           className="flex items-center gap-2"
@@ -103,7 +103,7 @@ export default function AdminUsersPage() {
         </form>
       </div>
 
-      <div className="overflow-hidden rounded-lg bg-card">
+      <div className="overflow-hidden rounded-panel bg-card">
         {loading ? (
           <div className="p-4 text-sm text-muted-foreground">Loading…</div>
         ) : users.length === 0 ? (
@@ -111,7 +111,7 @@ export default function AdminUsersPage() {
         ) : (
           <ul className="divide-y">
             {users.map((user) => (
-              <li key={user.id} className="flex flex-wrap items-center gap-4 px-4 py-3">
+              <li key={user.id} className="flex flex-wrap items-center gap-4 px-6 py-5">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate font-medium">{user.name}</span>

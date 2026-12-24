@@ -109,40 +109,24 @@ export default function Posts() {
 
   return (
     <div>
-      <div className="flex flex-col pb-4">
-        <div className="flex justify-between items-center">
-          <PageHeader
-            title="Posts"
-            description="Articles and informational content"
-          />
-          <Link href={`/workspace/${slug}/posts/edit`}>
-            <Button size={"lg"}>
+        <PageHeader title="Posts" description="Articles and stories for your site">
+          <Button asChild size="lg">
+            <Link href={`/workspace/${slug}/posts/edit`}>
               <Plus /> Create New
-            </Button>
-          </Link>
-        </div>
+            </Link>
+          </Button>
+        </PageHeader>
 
-        <div className="flex justify-between items-center py-4">
-          {/* Status + Category filters */}
-          <div className="flex items-center gap-2">
-            {(["all", "trash"] as const).map((v) => (
-              <Button
-                key={v}
-                onClick={() => handleViewChange(v)}
-                variant={
-                  view === v && selectedCategory === "all"
-                    ? "default"
-                    : "secondary"
-                }
-                aria-pressed={view === v && selectedCategory === "all"}
-              >
-                {v === "all" ? "All" : "Trash"}
-              </Button>
-            ))}
-          </div>
-
+      <div className="max-w-full">
+        <DataTable
+          columns={postsColumns(slug, () => setReloadKey((key) => key + 1))}
+          data={posts}
+          pagination={pagination}
+          searchable={false}
+          toolbar={
+            <>
           <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger size="sm" className="w-42 border-transparent sm:w-52 bg-secondary text-secondary-foreground" aria-label="Category">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
@@ -156,15 +140,20 @@ export default function Posts() {
               </SelectGroup>
             </SelectContent>
           </Select>
-        </div>
-      </div>
-
-      <div className="max-w-full">
-        <DataTable
-          columns={postsColumns(slug, () => setReloadKey((key) => key + 1))}
-          data={posts}
-          pagination={pagination}
-          searchable={false}
+            {(["all", "trash"] as const).map((v) => (
+              <Button
+                key={v}
+                onClick={() => handleViewChange(v)}
+                variant={
+                  view === v ? "secondary" : "ghost"
+                }
+                aria-pressed={view === v}
+              >
+                {v === "all" ? "All" : "Trash"}
+              </Button>
+            ))}
+            </>
+          }
         />
       </div>
     </div>
