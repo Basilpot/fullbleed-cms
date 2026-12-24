@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { externalUrl } from "./media-url";
 
-type ApiKeyWorkspace = { workspace_id: string; media_url: string };
+type ApiKeyWorkspace = { workspace_id: string; media_url: string; origin_allowed: number };
 
 const encoder = new TextEncoder();
 
@@ -37,22 +37,23 @@ async function workspaceFor(request: Request): Promise<ApiKeyWorkspace | null> {
   if (!key) return null;
 
   return env.DB.prepare(
-    `SELECT api_keys.workspace_id, ? AS media_url
+    `SELECT api_keys.workspace_id, ? AS media_url,
+       EXISTS (SELECT 1 FROM allowed_origins WHERE workspace_id = api_keys.workspace_id AND origin = ?) AS origin_allowed
      FROM api_keys
      WHERE api_keys.key_hash = ? AND api_keys.revoked_at IS NULL`,
   )
-    .bind(env.MEDIA_URL, await hash(key))
+    .bind(env.MEDIA_URL, request.headers.get("origin") ?? "", await hash(key))
     .first<ApiKeyWorkspace>();
 }
 
-async function cors(request: Request, workspaceId?: string) {
+// Null when the origin is refused. A preflight carries no key, so it is answered
+// for any origin some workspace allows; the real request checks its own workspace.
+async function cors(request: Request, workspace?: ApiKeyWorkspace) {
   const origin = request.headers.get("origin");
   if (!origin) return new Headers();
-
-  const query = workspaceId
-    ? env.DB.prepare("SELECT 1 FROM allowed_origins WHERE workspace_id = ? AND origin = ?").bind(workspaceId, origin)
-    : env.DB.prepare("SELECT 1 FROM allowed_origins WHERE origin = ?").bind(origin);
-  const allowed = await query.first();
+  const allowed = workspace
+    ? workspace.origin_allowed
+    : await env.DB.prepare("SELECT 1 FROM allowed_origins WHERE origin = ?").bind(origin).first();
   if (!allowed) return null;
 
   return new Headers({
@@ -183,7 +184,7 @@ export async function publicApi(request: Request, path: string[]) {
 
   const workspace = await workspaceFor(request);
   if (!workspace) return json({ error: "Invalid API key" }, 401);
-  const headers = await cors(request, workspace.workspace_id);
+  const headers = await cors(request, workspace);
   if (!headers) return json({ error: "Origin not allowed" }, 403);
   const url = new URL(request.url);
   const [resource, slug] = path;

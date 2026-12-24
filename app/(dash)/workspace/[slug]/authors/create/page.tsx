@@ -13,7 +13,6 @@ type FormValues = {
   username: string;
   name: string;
   email: string;
-  password: string;
   bio: string;
 };
 
@@ -78,7 +77,6 @@ export default function AddOrEditAuthor() {
         username: data.username,
         name: data.name,
         email: data.email,
-        password: data.password || undefined,
         bio: data.bio,
         image: imageUrl,
       };
@@ -151,26 +149,6 @@ export default function AddOrEditAuthor() {
             <span className="text-sm text-red-600">{errors.email.message}</span>
           )}
         </div>
-
-        {!isEdit && (
-          <div className="flex flex-col gap-1">
-            <label className="font-medium">Password</label>
-            <input
-              {...register("password", {
-                required: "Password is required",
-                minLength: { value: 8, message: "Minimum 8 characters" },
-              })}
-              type="password"
-              className="p-3 border rounded focus:outline-none focus:ring focus:ring-blue-200"
-              placeholder="Password"
-            />
-            {errors.password && (
-              <span className="text-sm text-red-600">
-                {errors.password.message}
-              </span>
-            )}
-          </div>
-        )}
 
         <div className="flex flex-col gap-1">
           <label className="font-medium">Bio</label>

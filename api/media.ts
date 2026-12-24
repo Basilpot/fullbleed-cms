@@ -91,13 +91,13 @@ media.get("/", async (c) => {
     params.push(like, like, like);
   }
 
-  const pageInfo = await c.env.DB.prepare(`SELECT COUNT(*) AS total FROM media WHERE ${where}`).bind(...params).first<{ total: number }>();
-  const total = pageInfo?.total || 0;
-  const { results } = await c.env.DB.prepare(
-    `SELECT ${SELECT} FROM media WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-  )
-    .bind(...params, limit, (page - 1) * limit)
-    .all<MediaRow>();
+  const [count, list] = await c.env.DB.batch([
+    c.env.DB.prepare(`SELECT COUNT(*) AS total FROM media WHERE ${where}`).bind(...params),
+    c.env.DB.prepare(`SELECT ${SELECT} FROM media WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+      .bind(...params, limit, (page - 1) * limit),
+  ]);
+  const total = (count.results[0] as { total: number }).total;
+  const results = list.results as MediaRow[];
 
   return c.json({
     data: results.map((row) => toItem(row)),
@@ -163,9 +163,10 @@ media.post("/batch", async (c) => {
 
 media.get("/file/*", async (c) => {
   const key = c.req.path.replace(/^\/api\/media-library\/file\//, "");
-  const object = await c.env.MEDIA.get(key);
+  // A matching If-None-Match returns the object without a body.
+  const object = await c.env.MEDIA.get(key, { onlyIf: c.req.raw.headers });
   if (!object) return c.json({ error: "Not found" }, 404);
-  const headers = new Headers();
+  const headers = new Headers({ ETag: object.httpEtag });
   // The uploader chose this type and the file shares the dashboard's origin, so
   // nothing here may run script: SVGs are sandboxed, other active types download.
   const type = object.httpMetadata?.contentType || "application/octet-stream";
@@ -175,6 +176,7 @@ media.get("/file/*", async (c) => {
     if (!/^(image|video|audio)\//i.test(type)) headers.set("Content-Disposition", "attachment");
   }
   headers.set("Cache-Control", "public, max-age=86400");
+  if (!("body" in object)) return new Response(null, { status: 304, headers });
   return new Response(object.body, { headers });
 });
 

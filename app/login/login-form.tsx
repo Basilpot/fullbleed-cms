@@ -49,7 +49,6 @@ export function LoginForm({
 
       if (res.ok) {
         toast.success("Login successful");
-        sessionStorage.setItem("tab_session_active", "true");
         router.push(next);
       } else {
         const msg = payload?.message || "Login failed";

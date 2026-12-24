@@ -353,8 +353,9 @@ cms.delete("/info-page/categories/:id", async (c) => {
 
 /* ------------------------------ Info pages ------------------------------ */
 
-function contentSelect() {
-  return `SELECT content.id, content.title, content.slug, content.body_html, content.status, content.published_at, content.meta_title, content.meta_description, content.cover_media_id, content.author_id, content.category_id, content.created_at, content.updated_at, content.deleted_at,
+// Lists leave the body out: a page of posts can carry megabytes the tables never show.
+function contentSelect(withBody = true) {
+  return `SELECT content.id, content.title, content.slug, ${withBody ? "content.body_html" : "NULL AS body_html"}, content.status, content.published_at, content.meta_title, content.meta_description, content.cover_media_id, content.author_id, content.category_id, content.created_at, content.updated_at, content.deleted_at,
     media.object_key AS cover_key, authors.name AS author_name, authors.slug AS author_slug, authors.email AS author_email,
     categories.name AS category_name, categories.slug AS category_slug
     FROM content
@@ -369,7 +370,7 @@ function serializeInfoPage(row: Record<string, unknown>) {
     id: row.id,
     title: row.title,
     slug: row.slug,
-    content: row.body_html,
+    content: row.body_html ?? undefined,
     coverImage: row.cover_key ? objectKeyToUrl(row.cover_key as string) : "",
     metaTitle: row.meta_title ?? "",
     metaDescription: row.meta_description ?? "",
@@ -398,7 +399,7 @@ cms.get("/info-page", async (c) => {
   conditions.push("content.deleted_at IS NULL");
   const where = ` AND ${conditions.join(" AND ")}`;
   const [list, count] = await c.env.DB.batch([
-    c.env.DB.prepare(`${contentSelect()}${where} ORDER BY content.created_at DESC LIMIT ? OFFSET ?`).bind(session.workspace_id, "page", ...values, limit, offset),
+    c.env.DB.prepare(`${contentSelect(false)}${where} ORDER BY content.created_at DESC LIMIT ? OFFSET ?`).bind(session.workspace_id, "page", ...values, limit, offset),
     c.env.DB.prepare(`SELECT COUNT(*) AS total FROM content WHERE workspace_id = ? AND kind = 'page'${where}`).bind(session.workspace_id, ...values),
   ]);
   const rows = list.results as Record<string, unknown>[];
@@ -468,7 +469,7 @@ function serializeBlog(row: Record<string, unknown>, tags: string[]) {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    content: row.body_html,
+    content: row.body_html ?? undefined,
     coverImage: row.cover_key ? objectKeyToUrl(row.cover_key as string) : "",
     metaTitle: row.meta_title ?? "",
     metaDescription: row.meta_description ?? "",
@@ -508,7 +509,7 @@ async function listBlogs(c: Context<ApiEnv>, session: Session, url: URL) {
   if (category) { conditions.push("categories.slug = ?"); values.push(category); }
   const where = conditions.join(" AND ");
   const [list, count] = await c.env.DB.batch([
-    c.env.DB.prepare(`${contentSelect()} AND ${where} ORDER BY content.created_at DESC LIMIT ? OFFSET ?`).bind(session.workspace_id, "post", ...values, limit, offset),
+    c.env.DB.prepare(`${contentSelect(false)} AND ${where} ORDER BY content.created_at DESC LIMIT ? OFFSET ?`).bind(session.workspace_id, "post", ...values, limit, offset),
     c.env.DB.prepare(`SELECT COUNT(*) AS total FROM content LEFT JOIN categories ON categories.id = content.category_id WHERE content.workspace_id = ? AND ${where}`).bind(session.workspace_id, ...values),
   ]);
   const rows = list.results as Record<string, unknown>[];
@@ -569,24 +570,21 @@ async function saveBlog(c: Context<ApiEnv>, session: Session, slug?: string) {
     await c.env.DB.prepare("INSERT INTO content (id, workspace_id, kind, title, slug, body_html, cover_media_id, category_id, meta_title, meta_description, status, published_at, author_id) VALUES (?, ?, 'post', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(id, session.workspace_id, body.title.trim(), newSlug, body.content ?? "", coverMediaId, body.category || null, body.metaTitle ?? null, body.metaDescription ?? null, status, publishedAt, authorId).run();
   }
-  await replaceContentTags(c, id, body.tags);
+  await replaceContentTags(c, session.workspace_id, id, body.tags);
   return c.json({ data: { saved: true } }, slug ? 200 : 201);
 }
 
-async function replaceContentTags(c: Context<ApiEnv>, contentId: string, tags?: string) {
-  await c.env.DB.prepare("DELETE FROM content_tags WHERE content_id = ?").bind(contentId).run();
-  const names = (tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean);
-  if (!names.length) return;
-  const session = await c.env.DB.prepare("SELECT workspace_id FROM content WHERE id = ?").bind(contentId).first<{ workspace_id: string }>();
-  for (const name of names) {
-    const slug = slugify(name);
-    let row = await c.env.DB.prepare("SELECT id FROM tags WHERE workspace_id = ? AND slug = ?").bind(session?.workspace_id ?? "", slug).first<{ id: string }>();
-    if (!row) {
-      row = { id: crypto.randomUUID() };
-      await c.env.DB.prepare("INSERT INTO tags (id, workspace_id, name, slug) VALUES (?, ?, ?, ?)").bind(row.id, session?.workspace_id ?? "", name, slug).run();
-    }
-    await c.env.DB.prepare("INSERT OR IGNORE INTO content_tags (content_id, tag_id) VALUES (?, ?)").bind(contentId, row.id).run();
-  }
+// Three statements in one transaction, however many tags there are.
+async function replaceContentTags(c: Context<ApiEnv>, workspaceId: string, contentId: string, tags?: string) {
+  const bySlug = new Map((tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean).map((name) => [slugify(name), name]));
+  const rows = JSON.stringify([...bySlug].map(([slug, name]) => ({ id: crypto.randomUUID(), slug, name })));
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM content_tags WHERE content_id = ?").bind(contentId),
+    c.env.DB.prepare(`INSERT OR IGNORE INTO tags (id, workspace_id, name, slug)
+      SELECT value ->> 'id', ?, value ->> 'name', value ->> 'slug' FROM json_each(?)`).bind(workspaceId, rows),
+    c.env.DB.prepare(`INSERT OR IGNORE INTO content_tags (content_id, tag_id)
+      SELECT ?, id FROM tags WHERE workspace_id = ? AND slug IN (SELECT value ->> 'slug' FROM json_each(?))`).bind(contentId, workspaceId, rows),
+  ]);
 }
 
 cms.post("/blogs", async (c) => {

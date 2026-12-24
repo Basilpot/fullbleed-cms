@@ -1,8 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Controller } from "react-hook-form";
-import { TipTapEditor } from "./tiptap-editor";
+import { Skeleton } from "@/components/ui/skeleton";
 import { stripStyles } from "@/lib/stripQuillHTMLStyles";
+
+// The editor is most of the dashboard's JavaScript, so it loads only once a field
+// that uses it is on screen.
+const TipTapEditor = dynamic(() => import("./tiptap-editor").then((mod) => mod.TipTapEditor), {
+  ssr: false,
+  loading: () => <Skeleton className="h-96 w-full" />,
+});
 
 export function TipTapField({
   name,

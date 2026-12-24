@@ -22,10 +22,10 @@ const AdminDashboardLayout = async ({
   const token = cookieStore.get("fullbleed_session")?.value;
   // Scoped first so multi-workspace members can open a workspace that isn't their
   // newest; unscoped fallback resolves their real workspace instead of /login.
-  const session = (await sessionFor(token, slug)) ?? (await landingSessionFor(token, cookieStore.get(LAST_WORKSPACE_COOKIE)?.value));
+  const [scoped, workspaces] = await Promise.all([sessionFor(token, slug), workspacesFor(token)]);
+  const session = scoped ?? (await landingSessionFor(token, cookieStore.get(LAST_WORKSPACE_COOKIE)?.value));
   if (!session) redirect("/login");
   if (session.workspace_slug !== slug) redirect(`/workspace/${session.workspace_slug}/dashboard`);
-  const workspaces = await workspacesFor(token);
 
   return (
     <SidebarProvider
