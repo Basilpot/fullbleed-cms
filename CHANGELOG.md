@@ -8,6 +8,10 @@ Format: `## YYYY-MM-DD` sections with `- bullet` entries.
 - **New look.** The dashboard, login, signup and admin follow Material 3 Expressive: a
   green colour scheme built from the brand colour, Roboto Flex, rounder shapes, larger
   controls. The menu highlights the right section while you edit a post or service.
+- **Login limit.** Five wrong passwords for an account block further tries from that
+  network for 15 minutes.
+- **Image uploads.** Images of any size are shrunk in the browser before upload: at most
+  2560px on the long side, saved as WebP. SVGs, GIFs and animations are kept as they are.
 - **Faster.** Post and service lists no longer download every article's full text, the
   editor loads only where it is used, and saving tags takes one database round trip.
 - **Security.** A workspace could strip tags from another workspace's posts, and use its

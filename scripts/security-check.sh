@@ -132,5 +132,18 @@ check "register hides internals" "$(echo "$DUP" | jq -r 'has("detail")')" "false
 #     fails a browser's CORS preflight)
 check "trailing slash on the public API" "$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $KEY" "$BASE/api/v1/posts/")" "200"
 
+# 11. login is rate limited per network and account. The address is made up so repeat
+#     runs do not add up; Cloudflare sets this header itself in production.
+IP="10.$((RANDOM % 256)).$((RANDOM % 256)).$((RANDOM % 256))"
+try() { curl -s --max-time 30 -o /dev/null -w '%{http_code}' -X POST "$BASE/api/auth/login" -H "CF-Connecting-IP: $1" -H 'Content-Type: application/json' -d "{\"email\":\"$2\",\"password\":\"$3\"}"; }
+A_EMAIL="sec-a-$ID@test.dev"
+for _ in 1 2 3 4; do try "$IP" "$A_EMAIL" wrong-password > /dev/null; done
+check "right password after four wrong ones" "$(try "$IP" "$A_EMAIL" check-password-123)" "200"
+CODES=$(for _ in 1 2 3 4 5 6 7 8; do try "$IP" "$A_EMAIL" wrong-password & done; wait)
+check "parallel guesses stop at five" "$(echo "$CODES" | grep -o 401 | wc -l | tr -d ' ')" "5"
+check "blocked even with the right password" "$(try "$IP" "$A_EMAIL" check-password-123)" "429"
+check "another account is not blocked" "$(try "$IP" "$B_EMAIL" another-password-456)" "200"
+check "another network is not blocked" "$(try "10.255.255.$((RANDOM % 256))" "$A_EMAIL" check-password-123)" "200"
+
 echo "$PASSED passed, $FAILED failed"
 [ "$FAILED" -eq 0 ]

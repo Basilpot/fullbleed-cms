@@ -104,7 +104,7 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
       );
 
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/webp", 92),
+        canvas.toBlob(resolve, "image/webp", 0.92),
       );
       if (!blob) throw new Error("Failed to create image blob");
 
@@ -122,7 +122,7 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
         title: media.title,
         description: media.description,
         mimeType: "image/webp",
-        fileSize: blob.size,
+        fileSize: file.size,
         width: Math.round(croppedAreaPixels.width),
         height: Math.round(croppedAreaPixels.height),
         createdAt: new Date().toISOString(),
