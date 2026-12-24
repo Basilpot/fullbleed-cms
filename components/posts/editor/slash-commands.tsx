@@ -295,7 +295,7 @@ export function SlashCommandMenu({
         refs.setFloating(node);
       }}
       style={floatingStyles}
-      className="z-[100] rounded-lg border bg-popover p-1 shadow-lg min-w-[220px] max-h-[300px] overflow-y-auto"
+      className="z-[100] rounded-lg bg-popover p-1 shadow-2 min-w-[220px] max-h-[300px] overflow-y-auto"
       onPointerMove={() => {
         hasMouseMovedRef.current = true;
       }}

@@ -183,10 +183,10 @@ const InfoPageFormInner = () => {
       <div>
         {/* Header */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="font-bold text-xl">
+          <h2 className="text-[28px] leading-9 font-normal">
             {id ? "Edit Page" : "Add New Page"}
           </h2>
-          <div className="btn-group flex gap-1 justify-center items-center">
+          <div className="btn-group flex gap-2 justify-center items-center">
             <Button
               size="icon"
               variant="secondary"
@@ -227,14 +227,14 @@ const InfoPageFormInner = () => {
                   value={coverImage}
                   onChange={(v) => setCoverImage(v.url)}
                 />
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="metaTitle" className="font-bold text-sm">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="metaTitle">
                     Meta Title
                   </Label>
                   <Input {...register("metaTitle")} />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="metaDescription" className="font-bold text-sm">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="metaDescription">
                     Meta Description
                   </Label>
                   <Input {...register("metaDescription")} />
@@ -244,19 +244,19 @@ const InfoPageFormInner = () => {
           </Sheet>
 
           {/* Title + Slug */}
-          <div className="grid grid-cols-2 gap-1 w-full my-4">
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="title" className="font-bold text-sm">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full my-4">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="title">
                 Title
               </Label>
               <Input {...register("title")} />
             </div>
 
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="slug" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="slug">
                 Slug/URL
               </Label>
-              <div className="flex gap-1 items-center">
+              <div className="flex gap-2 items-center">
                 <Input {...register("slug")} />
                 <Button
                   type="button"
@@ -271,9 +271,9 @@ const InfoPageFormInner = () => {
           </div>
 
           {/* Category + Status */}
-          <div className="grid grid-cols-2 gap-1 w-full my-4">
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="infoPageCategoryId" className="font-bold text-sm">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full my-4">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="infoPageCategoryId">
                 Category
               </Label>
               <Controller
@@ -303,8 +303,8 @@ const InfoPageFormInner = () => {
             </div>
 
             {/* Status Dropdown */}
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="published" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="published">
                 Status
               </Label>
               <Controller
@@ -333,7 +333,7 @@ const InfoPageFormInner = () => {
 
           {/* Content */}
           <div>
-            <Label htmlFor="content" className="font-bold text-sm">
+            <Label htmlFor="content">
               Content
             </Label>
             <TipTapField minHeight={400} name="content" control={control} />

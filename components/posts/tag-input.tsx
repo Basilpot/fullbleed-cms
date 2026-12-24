@@ -82,7 +82,7 @@ export function TagInput({
   return (
     <div className="relative">
       <div
-        className="flex min-h-9 w-full flex-wrap items-center gap-1 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+        className="flex min-h-12 w-full flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent px-3 py-1 hover:border-foreground focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:ring-inset"
         onClick={() => inputRef.current?.focus()}
       >
         {selected.map((tag) => (
@@ -125,7 +125,7 @@ export function TagInput({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+          className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg bg-popover p-1 shadow-2 text-sm text-popover-foreground shadow-md"
         >
           {options.map((name, index) => {
             const isNew = canCreate && index === options.length - 1;

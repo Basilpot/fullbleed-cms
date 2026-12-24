@@ -287,7 +287,7 @@ export default function Team() {
         </PageHeader>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      <div className="overflow-hidden rounded-lg border bg-surface-lowest">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}

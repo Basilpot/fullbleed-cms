@@ -1,61 +1,61 @@
----
-version: 2.0
-name: Ash-Moss-Admin-Design
-description: The admin dashboard design system — an enlarged, light-only interface set in Livvic, on an ash-white canvas with a hunter-green primary (the "Ash and Moss" palette). Design tokens are defined as CSS custom properties in app/globals.css. This document is the authoritative reference for UI work in the Ash & Moss admin.
+# Design system: Material 3 Expressive
 
-colors:
-  primary: "#3a5a40"
-  on-primary: "#f8f8f8"
-  canvas: "#ffffff"
-  canvas-soft: "#f7f7f7"
-  ink: "#1f2e26"
-  body: "#615b48"
-  mute: "#8a8a8a"
-  hairline: "#dad7cd"
-  ring: "#3a5a40"
-  destructive: "#c53030"
-  selection-bg: "#3a5a40"
-  selection-fg: "#ffffff"
+Light-only. Source: <https://m3.material.io>. Tokens live in `app/globals.css`, components
+in `components/ui/`. Use the components; do not restyle controls in pages.
 
-tokens:
-  - All semantic tokens live in `app/globals.css` `:root` as oklch/hex custom properties (background, foreground, card, popover, primary, secondary, muted, accent, destructive, border, input, ring, chart-1..5, sidebar*, radius).
-  - Light-only. There is no dark theme; `.dark` tokens were removed. UI components keep their `dark:` variants (dormant) but no theme toggle/ThemeProvider exists.
-  - Radius scale is derived from `--radius: 0.625rem`.
+## Colour
 
-typography:
-  font:
-    family: Livvic
-    import: "`Livvic` from `next/font/google` in `lib/font.ts`; applied as `livvic.className` on `<html>` in `app/layout.tsx`"
-    weights: "400, 500, 600, 700"
-  base:
-    fontSize: "18px (html font-size: 112.5%; all rem spacing/font sizes scale ~12.5% up from the 16px default)"
-  scale:
-    - sm: 0.875rem
-    - base: 1rem (controls, body, inputs, labels, buttons, menu items)
-    - lg: 1.0625rem (sidebar menu buttons)
-    - xl: 1.25rem
-    - 2xl: 1.5rem
-    - 3xl: 1.875rem
-    - 4xl: 2.25rem
-  headings: "700 weight, letter-spacing -0.02em, same Livvic family (no display face)"
-  mono: "system mono stack via `--font-mono`"
+The `--md-*` roles in `:root` are a tonal-spot scheme generated from the seed `#3a5a40`
+with `@material/material-color-utilities`. To rebrand, regenerate that block. The shadcn
+names map onto the roles, so use these classes and never hex or Tailwind palette colours:
 
-spacing:
-  - "Tailwind spacing scale (rem-based), scaled up by the 112.5% root font-size."
-  - "Page chrome: content padding p-8; --sidebar-width: calc(var(--spacing) * 72); --header-height: calc(var(--spacing) * 12)."
-  - "Controls: inputs/selects/buttons are 2.75rem tall with 0.625rem radius (see the `[data-slot]` size-up block in globals.css)."
+| Use | Classes |
+| --- | --- |
+| Page | `bg-background text-foreground` |
+| Navigation, header bars | `bg-surface-mid` (sidebar: `bg-sidebar`) |
+| Cards and panels | `bg-card`, no border |
+| Tables | `bg-surface-lowest` with a border |
+| Dialogs | `bg-surface-high` |
+| Secondary text | `text-muted-foreground` |
+| Main action | `bg-primary text-primary-foreground` |
+| Selected, tonal | `bg-secondary text-secondary-foreground` |
+| Success, live | `bg-primary-container text-on-primary-container` |
+| Notice | `bg-tertiary-container text-on-tertiary-container` |
+| Error | `bg-error-container text-on-error-container`, `text-destructive` |
+| Control outline / divider | `border-input` / `border-border` |
 
-sizing-up:
-  - "A global UI size-up block in app/globals.css uses `[data-slot]` selectors so every shadcn/ui control is enlarged without editing each component: input/select-trigger 2.75rem tall / 1rem text; button (non-icon) 2.75rem tall / 1rem text; textarea 1rem; label 1rem; select-item & dropdown-menu items 1rem with 0.625rem vertical padding; sidebar-menu-button 1.0625rem; table-head 0.9375rem."
+Always pair a container with its own `on-` colour.
 
-components:
-  - shadcn/ui (new-york), Tailwind CSS 4, tokens consumed via `@theme inline` color maps.
-  - Layout: shadcn sidebar (inset variant), site header with page title, content padded p-8.
-  - Data tables: TanStack Table via `components/data-table.tsx`.
-  - Rich text: TipTap/ProseMirror editors; styles in app/globals.css.
+## Type
 
-principles:
-  - Larger, more comfortable touch targets and read sizes everywhere — the dashboard must feel airy, not dense.
-  - Hunter green (#3a5a40) is the single action/active color; neutrals do the rest. Sidebar active states use the same hunter-green primary.
-  - Light-only surfaces, near-white sidebar, subtle hairlines for separation.
-  - Livvic everywhere: no serif or display face; headings differentiate by weight and tracking.
+Roboto Flex (`lib/font.ts`). Page titles 28/36 regular, dialog titles 24/32 regular, sheet
+titles 22/28, card titles 16 medium, body 14, fields 16, labels and buttons 14 medium,
+captions 12. Hierarchy comes from size; 500 is the heaviest weight in the interface.
+
+## Shape
+
+`rounded-xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 20, `2xl` 28, `3xl` 32, `4xl` 48, `full`.
+Tooltips and snackbars 4, badges 8, cards 12, fields, menus, tables and panels 16, stat
+cards 20, dialogs 28, buttons and the navigation indicator fully round.
+
+## State and motion
+
+- Hover and press use the `state-layer` utility (8% / 10% of the content colour). The
+  element must be positioned.
+- Buttons change from round to 8dp corners while pressed. `ease-emphasized` for most
+  movement, `ease-spatial` (slight overshoot) for the switch handle.
+- Focus is a 3px `ring` outline; fields use a 2px primary border.
+- `prefers-reduced-motion` turns all motion off.
+
+## Components
+
+- **Button**: `default` filled, `secondary` tonal, `outline`, `elevated`, `ghost` text or
+  icon, `destructive`. 40px tall, `sm` 32px. One filled button per view.
+- **Fields**: 48px outlined, label above.
+- **Menus and selects**: 44px items, 12dp corners, no border, elevation 2.
+- **Switch**: 52x32, handle grows from 16 to 24 when on.
+- **Snackbars**: `<Toaster />` from `components/ui/sonner.tsx`, never from `sonner`.
+- **Page titles**: `PageHeader`.
+
+Deliberate differences from the spec: labels sit above fields instead of floating, menu
+items are 44px instead of 48px, and small controls are 32px in dense tables.

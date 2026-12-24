@@ -85,7 +85,7 @@ function IframeNodeView({ node, updateAttributes, deleteNode, selected }: NodeVi
                   if (e.key === "Enter") handleSaveHeight();
                   if (e.key === "Escape") setIsEditing(false);
                 }}
-                className="flex-1 h-8 px-2 text-sm rounded-md border bg-background"
+                className="flex-1 h-8 px-2 text-sm rounded-sm border border-input bg-surface-lowest"
                 min={50}
                 max={2000}
                 autoFocus

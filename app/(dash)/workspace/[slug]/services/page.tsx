@@ -109,7 +109,7 @@ export default function InfoPages() {
       <div className="flex flex-col pb-4">
         <div className="flex justify-between items-center">
           <PageHeader
-            title="Pages"
+            title="Services"
             description="Static pages like about and contact"
           />
           <Link href={`/workspace/${slug}/services/edit`}>
@@ -147,7 +147,7 @@ export default function InfoPages() {
                 ))}
               </div>
               <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-                <SelectTrigger className="h-9 w-44">
+                <SelectTrigger className="w-44">
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>

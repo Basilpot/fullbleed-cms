@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/sidebar/site-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { redirect } from "next/navigation";
 import { LAST_WORKSPACE_COOKIE, landingSessionFor, sessionFor, workspacesFor } from "@/lib/server/auth";
 import { RememberWorkspace } from "@/components/remember-workspace";
@@ -33,7 +33,7 @@ const AdminDashboardLayout = async ({
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
+          "--header-height": "calc(var(--spacing) * 16)",
         } as React.CSSProperties
       }
     >
@@ -45,8 +45,8 @@ const AdminDashboardLayout = async ({
       />
       <SidebarInset className="min-h-screen flex flex-col">
         <SiteHeader />
-        <div className="min-w-0 flex-1 p-4">{children}</div>
-        <div className="border-t border-border">
+        <div className="min-w-0 flex-1 px-4 pb-8 md:px-6">{children}</div>
+        <div>
           <div className="flex items-center justify-center px-4 py-3 text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} {session.workspace_name ?? FALLBACK_NAME}
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { ImageIcon } from "lucide-react";
 
 import { ColumnDef } from "@tanstack/react-table";
 import { readJson } from "@/lib/read-json";
@@ -83,13 +84,13 @@ export const infoPagesColumns = (slug: string, onChanged: () => void): ColumnDef
         <Image
           height={100}
           width={100}
-          className="min-w-12 size-12 object-cover"
+          className="size-12 min-w-12 rounded-sm object-cover"
           src={getFullImageUrl(row.getValue("coverImage"))}
           alt={row.original.metaTitle ?? row.original.title}
         />
       ) : (
-        <div className="size-12 border flex flex-col items-center justify-center p-1 text-center text-xs">
-          No Image
+        <div className="flex size-12 items-center justify-center rounded-sm bg-surface-highest text-muted-foreground">
+          <ImageIcon className="size-5" aria-label="No image" />
         </div>
       );
     },
@@ -101,9 +102,9 @@ export const infoPagesColumns = (slug: string, onChanged: () => void): ColumnDef
       return (
         <Link
           href={`/workspace/${slug}/services/edit?id=${row.original.id}`}
-          className="underline underline-offset-2"
+          className="block max-w-80 truncate font-medium hover:underline"
         >
-          {row.original.title.substring(0, 50) + "..."}
+          {row.original.title}
         </Link>
       );
     },

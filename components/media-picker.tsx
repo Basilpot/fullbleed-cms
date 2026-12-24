@@ -269,8 +269,8 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
               onClick={() => setTab(t.key)}
               className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 transition-colors ${
                 tab === t.key
-                  ? "border-[#171717] text-[#171717]"
-                  : "border-transparent text-[#888888] hover:text-[#171717]"
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {t.icon}
@@ -283,12 +283,12 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
           <>
             <div className="flex items-center gap-2 mb-3">
               <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888888]" />
+                <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Search..."
                   value={search}
                   onChange={(e) => handlePageSearch(e.target.value)}
-                  className="pl-8 h-9 text-sm rounded-sm border-[#ebebeb]"
+                  className="pl-8 h-9 text-sm rounded-sm border-border"
                 />
               </div>
             </div>
@@ -297,11 +297,11 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
               {loading ? (
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
                   {Array.from({ length: 15 }).map((_, i) => (
-                    <div key={i} className="aspect-square rounded-md bg-[#f5f5f5] animate-pulse" />
+                    <div key={i} className="aspect-square rounded-md bg-surface-highest animate-pulse" />
                   ))}
                 </div>
               ) : media.length === 0 ? (
-                <div className="text-center py-12 text-sm text-[#888888]">No images found</div>
+                <div className="text-center py-12 text-sm text-muted-foreground">No images found</div>
               ) : (
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
                   {media.map((item) => {
@@ -312,7 +312,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                         type="button"
                         onClick={() => toggleSelect(item)}
                         className={`relative aspect-square rounded-md overflow-hidden ring-1 ring-inset bg-white transition-all cursor-pointer ${
-                          isSelected ? "ring-2 ring-[#171717]" : "ring-[#ebebeb] hover:ring-[#a1a1a1]"
+                          isSelected ? "ring-2 ring-primary" : "ring-border hover:ring-foreground"
                         }`}
                       >
                         <GalleryImage
@@ -321,7 +321,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                           className="object-cover w-full h-full"
                         />
                         {isSelected && (
-                          <div className="absolute top-1 right-1 bg-[#171717] text-white rounded-full p-0.5">
+                          <div className="absolute top-1 right-1 bg-primary text-white rounded-full p-0.5">
                             <Check className="h-3 w-3" />
                           </div>
                         )}
@@ -336,8 +336,8 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
             </div>
 
             {multiple && selectedIds.size > 0 && (
-              <div className="flex items-center justify-between pt-3 border-t border-[#ebebeb] mt-3">
-                <span className="text-sm text-[#888888]">{selectedIds.size} selected</span>
+              <div className="flex items-center justify-between pt-3 border-t border-border mt-3">
+                <span className="text-sm text-muted-foreground">{selectedIds.size} selected</span>
                 <Button size="sm" className="rounded-pill-sm" onClick={handleConfirmMultiple}>
                   Insert {selectedIds.size > 0 && `(${selectedIds.size})`}
                 </Button>
@@ -345,7 +345,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
             )}
 
             {pagination && page < pagination.totalPages && (
-              <div className="flex justify-center pt-3 border-t border-[#ebebeb] mt-3">
+              <div className="flex justify-center pt-3 border-t border-border mt-3">
                 <Button
                   variant="outline"
                   size="sm"
@@ -375,17 +375,17 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
             />
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="w-full max-w-sm border-2 border-dashed border-[#ebebeb] rounded-lg p-12 text-center cursor-pointer hover:border-[#a1a1a1]/50 transition-colors"
+              className="w-full max-w-sm border-2 border-dashed border-border rounded-lg p-12 text-center cursor-pointer hover:border-foreground/50 transition-colors"
             >
               {uploading ? (
-                <Loader2 className="h-10 w-10 mx-auto mb-3 animate-spin text-[#888888]" />
+                <Loader2 className="h-10 w-10 mx-auto mb-3 animate-spin text-muted-foreground" />
               ) : (
-                <Upload className="h-10 w-10 mx-auto mb-3 text-[#888888]" />
+                <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
               )}
               <p className="text-sm font-medium mb-1">
                 {uploading ? "Uploading..." : "Click to upload"}
               </p>
-              <p className="text-xs text-[#888888]">
+              <p className="text-xs text-muted-foreground">
                 Images will be added to the media library
               </p>
             </div>
@@ -395,7 +395,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
         {tab === "upload" && pendingUpload && (
           <div className="flex-1 overflow-y-auto min-h-0 space-y-4">
             <div className="flex justify-center">
-              <div className="relative max-h-48 rounded-md overflow-hidden border border-[#ebebeb] bg-[#fafafa]">
+              <div className="relative max-h-48 rounded-md overflow-hidden border border-border bg-surface-low">
                 <img
                   src={getFullImageUrl(pendingUpload.url)}
                   alt="Preview"
@@ -405,48 +405,48 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Filename</Label>
-              <Input value={pendingUpload.filename} disabled className="rounded-sm border-[#ebebeb] h-9 text-sm" />
+              <Label className="text-sm font-medium text-foreground">Filename</Label>
+              <Input value={pendingUpload.filename} disabled className="" />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Alt Text <span className="text-xs text-[#888888]">(SEO)</span></Label>
+              <Label className="text-sm font-medium text-foreground">Alt Text <span className="text-xs text-muted-foreground">(SEO)</span></Label>
               <Input
                 value={pendingAlt}
                 onChange={(e) => setPendingAlt(e.target.value)}
                 placeholder="Describe the image for screen readers"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Title <span className="text-xs text-[#888888]">(tooltip)</span></Label>
+              <Label className="text-sm font-medium text-foreground">Title <span className="text-xs text-muted-foreground">(tooltip)</span></Label>
               <Input
                 value={pendingTitle}
                 onChange={(e) => setPendingTitle(e.target.value)}
                 placeholder="Image title attribute"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Caption</Label>
+              <Label className="text-sm font-medium text-foreground">Caption</Label>
               <Input
                 value={pendingCaption}
                 onChange={(e) => setPendingCaption(e.target.value)}
                 placeholder="Caption displayed below the image"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Description</Label>
+              <Label className="text-sm font-medium text-foreground">Description</Label>
               <Textarea
                 value={pendingDescription}
                 onChange={(e) => setPendingDescription(e.target.value)}
                 rows={2}
                 placeholder="Additional details about this image"
-                className="rounded-sm border-[#ebebeb] text-sm"
+                className="rounded-sm border-border text-sm"
               />
             </div>
 
@@ -460,7 +460,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                 Cancel
               </Button>
               <Button
-                className="flex-1 rounded-full bg-[#171717] text-white hover:bg-[#171717]/90"
+                className="flex-1 rounded-full bg-primary text-white hover:bg-primary/90"
                 onClick={handleConfirmUpload}
                 disabled={updatingMetadata}
               >
@@ -480,9 +480,9 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
         {tab === "url" && (
           <div className="flex-1 overflow-y-auto min-h-0 space-y-4">
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Image URL <span className="text-destructive">*</span></Label>
+              <Label className="text-sm font-medium text-foreground">Image URL <span className="text-destructive">*</span></Label>
               <div className="relative">
-                <Link className="absolute left-2.5 top-2.5 h-4 w-4 text-[#888888]" />
+                <Link className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   value={url}
                   onChange={(e) => {
@@ -495,16 +495,16 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                     setUrlMimeType(extToMime[ext] || null);
                   }}
                   placeholder="https://example.com/image.jpg"
-                  className="pl-8 rounded-sm border-[#ebebeb] h-9 text-sm"
+                  className="pl-8 rounded-sm border-border h-9 text-sm"
                 />
               </div>
             </div>
 
             {url && (
               <div className="flex justify-center">
-                <div className="relative max-h-48 rounded-md overflow-hidden border border-[#ebebeb] bg-[#fafafa]">
+                <div className="relative max-h-48 rounded-md overflow-hidden border border-border bg-surface-low">
                   {urlPreviewError ? (
-                    <div className="w-48 h-32 flex items-center justify-center text-sm text-[#888888]">
+                    <div className="w-48 h-32 flex items-center justify-center text-sm text-muted-foreground">
                       Preview not available
                     </div>
                   ) : (
@@ -529,7 +529,7 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
             )}
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Filename <span className="text-destructive">*</span></Label>
+              <Label className="text-sm font-medium text-foreground">Filename <span className="text-destructive">*</span></Label>
               <div className="flex gap-1 items-center">
                 <Input
                   value={urlFilename}
@@ -538,57 +538,57 @@ export function MediaPicker({ open, onOpenChange, onSelect, multiple, defaultTab
                     setUrlFilename(e.target.value);
                   }}
                   placeholder="my-image"
-                  className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                  className="rounded-sm border-border h-9 text-sm"
                 />
                 {detectedExt && ["jpg","jpeg","png","gif","webp","svg","avif","bmp","ico"].includes(detectedExt) && (
-                  <span className="text-xs text-[#888888] shrink-0">.{detectedExt}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">.{detectedExt}</span>
                 )}
               </div>
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Alt Text <span className="text-xs text-[#888888]">(SEO)</span></Label>
+              <Label className="text-sm font-medium text-foreground">Alt Text <span className="text-xs text-muted-foreground">(SEO)</span></Label>
               <Input
                 value={urlAlt}
                 onChange={(e) => setUrlAlt(e.target.value)}
                 placeholder="Describe the image for screen readers"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Title <span className="text-xs text-[#888888]">(tooltip)</span></Label>
+              <Label className="text-sm font-medium text-foreground">Title <span className="text-xs text-muted-foreground">(tooltip)</span></Label>
               <Input
                 value={urlTitle}
                 onChange={(e) => setUrlTitle(e.target.value)}
                 placeholder="Image title attribute"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Caption</Label>
+              <Label className="text-sm font-medium text-foreground">Caption</Label>
               <Input
                 value={urlCaption}
                 onChange={(e) => setUrlCaption(e.target.value)}
                 placeholder="Caption displayed below the image"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-medium text-[#171717]">Description</Label>
+              <Label className="text-sm font-medium text-foreground">Description</Label>
               <Textarea
                 value={urlDescription}
                 onChange={(e) => setUrlDescription(e.target.value)}
                 rows={2}
                 placeholder="Additional details about this image"
-                className="rounded-sm border-[#ebebeb] text-sm"
+                className="rounded-sm border-border text-sm"
               />
             </div>
 
             <Button
-              className="w-full rounded-full bg-[#171717] text-white hover:bg-[#171717]/90"
+              className="w-full rounded-full bg-primary text-white hover:bg-primary/90"
               onClick={handleAddUrl}
               disabled={addingUrl || !url.trim() || !urlFilename.trim()}
             >

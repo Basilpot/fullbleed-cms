@@ -7,7 +7,6 @@ import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { postsColumns } from "./columns";
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
@@ -135,11 +134,7 @@ export default function Posts() {
                     ? "default"
                     : "secondary"
                 }
-                className={cn(
-                  view === v && selectedCategory === "all"
-                    ? ""
-                    : "cursor-pointer hover:text-black!",
-                )}
+                aria-pressed={view === v && selectedCategory === "all"}
               >
                 {v === "all" ? "All" : "Trash"}
               </Button>

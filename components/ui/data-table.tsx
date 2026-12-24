@@ -134,18 +134,18 @@ export function DataTable<TData, TValue>({
               placeholder={searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-md pl-8"
+              className="w-md max-w-full rounded-full border-transparent bg-surface-high pl-12"
             />
-            <LucideSearch className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <LucideSearch className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
           </div>
           {toolbar}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-md border">
+      <div className="overflow-hidden rounded-lg border bg-surface-lowest">
         <div className="max-h-[500px] overflow-y-auto">
           <Table>
-            <TableHeader className="sticky top-0 z-[1] bg-background">
+            <TableHeader className="sticky top-0 z-[1] bg-surface-lowest">
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id}>
                   {group.headers.map((header) => (
@@ -225,7 +225,7 @@ export function DataTable<TData, TValue>({
             value={String(limit)}
             onValueChange={(value) => updateUrl(1, Number(value))}
           >
-            <SelectTrigger className="h-8 w-20">
+            <SelectTrigger size="sm" className="w-22" aria-label="Rows per page">
               <SelectValue />
             </SelectTrigger>
             <SelectContent side="top">

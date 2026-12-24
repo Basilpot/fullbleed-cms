@@ -63,7 +63,7 @@ export default function Dashboard() {
         <PageHeader title="Dashboard" description="Content overview" />
         <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="rounded-xl border p-6 space-y-3">
+            <div key={i} className="rounded-xl bg-card p-4 space-y-3">
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-8 w-16" />
               <Skeleton className="h-3 w-32" />
@@ -82,7 +82,7 @@ export default function Dashboard() {
       />
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="flex items-center gap-2 rounded-md bg-error-container px-4 py-3 text-sm text-on-error-container">
           <AlertCircle className="h-4 w-4" />
           Failed to load analytics: {error}
         </div>
@@ -115,7 +115,7 @@ export default function Dashboard() {
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground">Posts & pages</h2>
         <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
-          <Link href={`/workspace/${slug}/posts`} className="contents">
+          <Link href={`/workspace/${slug}/posts`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Posts"
               description="Articles and posts"
@@ -123,7 +123,7 @@ export default function Dashboard() {
               icon={LucideNewspaper}
             />
           </Link>
-          <Link href={`/workspace/${slug}/services`} className="contents">
+          <Link href={`/workspace/${slug}/services`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Services"
               description="Static pages like about and contact"
@@ -137,7 +137,7 @@ export default function Dashboard() {
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground">Library</h2>
         <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
-          <Link href={`/workspace/${slug}/media`} className="contents">
+          <Link href={`/workspace/${slug}/media`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Media Files"
               description="Uploaded images and documents"
@@ -145,7 +145,7 @@ export default function Dashboard() {
               icon={LucideImage}
             />
           </Link>
-          <Link href={`/workspace/${slug}/authors`} className="contents">
+          <Link href={`/workspace/${slug}/authors`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Authors"
               description="Content contributors"
@@ -153,7 +153,7 @@ export default function Dashboard() {
               icon={LucideContact2}
             />
           </Link>
-          <Link href={`/workspace/${slug}/categories`} className="contents">
+          <Link href={`/workspace/${slug}/categories`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Categories"
               description="Group content for navigation"
@@ -161,7 +161,7 @@ export default function Dashboard() {
               icon={LucideFolder}
             />
           </Link>
-          <Link href={`/workspace/${slug}/tags`} className="contents">
+          <Link href={`/workspace/${slug}/tags`} className="group/stat state-layer relative rounded-xl outline-none focus-visible:outline-[3px] focus-visible:outline-ring">
             <StatCard
               title="Tags"
               description="Label content for filtering"

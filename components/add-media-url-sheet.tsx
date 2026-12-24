@@ -93,14 +93,14 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
     <Sheet open={open} onOpenChange={handleOpenChangeWrapper}>
       <SheetContent className="sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle className="text-[#171717]">Insert from URL</SheetTitle>
+          <SheetTitle className="text-foreground">Insert from URL</SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4">
           <div className="space-y-1">
-            <Label className="text-sm font-medium text-[#171717]">Image URL <span className="text-destructive">*</span></Label>
+            <Label className="text-sm font-medium text-foreground">Image URL <span className="text-destructive">*</span></Label>
             <div className="relative">
-              <Link className="absolute left-2.5 top-2.5 h-4 w-4 text-[#888888]" />
+              <Link className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 value={url}
                 onChange={(e) => {
@@ -113,16 +113,16 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
                   setMimeType(extToMime[ext] || null);
                 }}
                 placeholder="https://example.com/image.jpg"
-                className="pl-8 rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="pl-8 rounded-sm border-border h-9 text-sm"
               />
             </div>
           </div>
 
           {url && (
             <div className="flex justify-center">
-              <div className="relative max-h-48 rounded-md overflow-hidden border border-[#ebebeb] bg-[#fafafa]">
+              <div className="relative max-h-48 rounded-md overflow-hidden border border-border bg-surface-low">
                 {previewError ? (
-                  <div className="w-48 h-32 flex items-center justify-center text-sm text-[#888888]">
+                  <div className="w-48 h-32 flex items-center justify-center text-sm text-muted-foreground">
                     Preview not available
                   </div>
                 ) : (
@@ -147,7 +147,7 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
           )}
 
           <div className="space-y-1">
-            <Label className="text-sm font-medium text-[#171717]">Filename <span className="text-destructive">*</span></Label>
+            <Label className="text-sm font-medium text-foreground">Filename <span className="text-destructive">*</span></Label>
             <div className="flex gap-1 items-center">
               <Input
                 value={filename}
@@ -156,58 +156,58 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
                   setFilename(e.target.value);
                 }}
                 placeholder="my-image"
-                className="rounded-sm border-[#ebebeb] h-9 text-sm"
+                className="rounded-sm border-border h-9 text-sm"
               />
               {detectedExt && imageExts.includes(detectedExt) && (
-                <span className="text-xs text-[#888888] shrink-0">.{detectedExt}</span>
+                <span className="text-xs text-muted-foreground shrink-0">.{detectedExt}</span>
               )}
             </div>
           </div>
 
           <div className="space-y-1">
-            <Label className="text-sm font-medium text-[#171717]">Alt Text <span className="text-xs text-[#888888]">(SEO)</span></Label>
+            <Label className="text-sm font-medium text-foreground">Alt Text <span className="text-xs text-muted-foreground">(SEO)</span></Label>
             <Input
               value={alt}
               onChange={(e) => setAlt(e.target.value)}
               placeholder="Describe the image for screen readers"
-              className="rounded-sm border-[#ebebeb] h-9 text-sm"
+              className="rounded-sm border-border h-9 text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <Label className="text-sm font-medium text-[#171717]">Title <span className="text-xs text-[#888888]">(tooltip)</span></Label>
+            <Label className="text-sm font-medium text-foreground">Title <span className="text-xs text-muted-foreground">(tooltip)</span></Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Image title attribute"
-              className="rounded-sm border-[#ebebeb] h-9 text-sm"
+              className="rounded-sm border-border h-9 text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <Label className="text-sm font-medium text-[#171717]">Caption</Label>
+            <Label className="text-sm font-medium text-foreground">Caption</Label>
             <Input
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               placeholder="Caption displayed below the image"
-              className="rounded-sm border-[#ebebeb] h-9 text-sm"
+              className="rounded-sm border-border h-9 text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <Label className="text-sm font-medium text-[#171717]">Description</Label>
+            <Label className="text-sm font-medium text-foreground">Description</Label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Additional details about this image"
-              className="rounded-sm border-[#ebebeb] text-sm"
+              className="rounded-sm border-border text-sm"
             />
           </div>
         </div>
 
         <SheetFooter>
-          <Button onClick={handleSubmit} disabled={saving} className="rounded-full bg-[#171717] text-white hover:bg-[#171717]/90">
+          <Button onClick={handleSubmit} disabled={saving} className="rounded-full bg-primary text-white hover:bg-primary/90">
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -217,7 +217,7 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
               "Add to Library"
             )}
           </Button>
-          <Button variant="outline" onClick={() => { resetForm(); onOpenChange(false); }} className="rounded-full border-[#ebebeb]">
+          <Button variant="outline" onClick={() => { resetForm(); onOpenChange(false); }} className="rounded-full border-border">
             Cancel
           </Button>
         </SheetFooter>

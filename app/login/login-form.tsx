@@ -69,7 +69,7 @@ export function LoginForm({
       className={cn("flex w-full max-w-sm flex-col gap-6", className)}
     >
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+        <h1 className="text-[32px] leading-10">Welcome back</h1>
         <p className="text-balance text-sm text-muted-foreground">
           Sign in to your Fullbleed workspace
         </p>

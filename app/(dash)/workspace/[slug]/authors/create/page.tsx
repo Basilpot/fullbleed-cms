@@ -1,6 +1,9 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { readJson } from "@/lib/read-json";
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -108,60 +111,56 @@ export default function AddOrEditAuthor() {
   };
 
   return (
-    <div className="mx-auto px-4 w-full">
-      <h1 className="text-3xl font-semibold mb-8">
+    <div className="w-full max-w-3xl">
+      <h1 className="mb-6 text-[28px] leading-9 font-normal">
         {isEdit ? "Edit Author" : "Add Author"}
       </h1>
 
-      {message && <p className="mb-6 text-sm text-red-600">{message}</p>}
+      {message && <p className="mb-6 text-sm text-destructive">{message}</p>}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Two-column inputs */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="flex flex-col gap-1">
-            <label className="font-medium">Username</label>
-            <input
+          <div className="flex flex-col gap-2">
+            <Label>Username</Label>
+            <Input
               {...register("username")}
-              className="p-3 border rounded focus:outline-none focus:ring focus:ring-blue-200"
               placeholder="Username"
             />
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label className="font-medium">Name</label>
-            <input
+          <div className="flex flex-col gap-2">
+            <Label>Name</Label>
+            <Input
               {...register("name")}
-              className="p-3 border rounded focus:outline-none focus:ring focus:ring-blue-200"
               placeholder="Full name"
             />
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="font-medium">Email</label>
-          <input
+        <div className="flex flex-col gap-2">
+          <Label>Email</Label>
+          <Input
             {...register("email", { required: "Email is required" })}
             type="email"
-            className="p-3 border rounded focus:outline-none focus:ring focus:ring-blue-200"
             placeholder="Email address"
           />
           {errors.email && (
-            <span className="text-sm text-red-600">{errors.email.message}</span>
+            <span className="text-sm text-destructive">{errors.email.message}</span>
           )}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="font-medium">Bio</label>
-          <textarea
+        <div className="flex flex-col gap-2">
+          <Label>Bio</Label>
+          <Textarea
             {...register("bio")}
-            className="p-3 border rounded min-h-[120px] focus:outline-none focus:ring focus:ring-blue-200"
             placeholder="Short bio"
           />
         </div>
 
         {/* Image Upload */}
         <div className="flex flex-col gap-2">
-          <label className="font-medium">Profile Image</label>
+          <Label>Profile Image</Label>
           <div className="flex items-center gap-4">
             <Button
               type="button"
@@ -176,7 +175,7 @@ export default function AddOrEditAuthor() {
               <img
                 src={getFullImageUrl(preview)}
                 alt="Preview"
-                className="w-36 h-36 object-cover rounded-lg border"
+                className="w-36 h-36 rounded-md object-cover"
               />
             )}
           </div>

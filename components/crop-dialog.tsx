@@ -143,7 +143,7 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col rounded-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#171717]">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Crop className="h-4 w-4" />
             Crop Image
           </DialogTitle>
@@ -164,8 +164,8 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
         <div className="space-y-3 pt-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <Label className="text-xs text-[#888888]">Zoom</Label>
-              <span className="text-xs text-[#888888]">{zoom.toFixed(1)}x</span>
+              <Label className="text-xs text-muted-foreground">Zoom</Label>
+              <span className="text-xs text-muted-foreground">{zoom.toFixed(1)}x</span>
             </div>
             <input
               type="range"
@@ -174,14 +174,14 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
               step={0.1}
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
-              className="w-full h-2 bg-[#ebebeb] rounded-full appearance-none cursor-pointer accent-[#171717]"
+              className="w-full h-2 bg-surface-highest rounded-full appearance-none cursor-pointer accent-primary"
             />
           </div>
 
           <div className="space-y-1">
-            <Label className="text-xs text-[#888888]">Aspect Ratio</Label>
+            <Label className="text-xs text-muted-foreground">Aspect Ratio</Label>
             <Select value={aspectLabel} onValueChange={handleAspectChange}>
-              <SelectTrigger className="w-28 rounded-sm border-[#ebebeb]">
+              <SelectTrigger className="w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -194,16 +194,16 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
             </Select>
           </div>
 
-          <p className="text-xs text-[#888888]">
+          <p className="text-xs text-muted-foreground">
             A new cropped copy will be saved to the media library. The original is preserved.
           </p>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={processing} className="rounded-full border-[#ebebeb]">
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={processing} className="rounded-full border-border">
             Cancel
           </Button>
-          <Button onClick={handleApply} disabled={processing || !croppedAreaPixels} className="rounded-full bg-[#171717] text-white hover:bg-[#171717]/90">
+          <Button onClick={handleApply} disabled={processing || !croppedAreaPixels} className="rounded-full bg-primary text-white hover:bg-primary/90">
             {processing ? (
               <>
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />

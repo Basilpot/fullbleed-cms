@@ -110,7 +110,7 @@ export default function AccountPage() {
             />
           </div>
         </div>
-        <div className="rounded-lg border bg-muted/40 p-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="rounded-md bg-surface-high p-3 flex items-center gap-2 text-xs text-muted-foreground">
           <KeyRound className="h-3.5 w-3.5 shrink-0" />
           Changing your email or password needs your current password. New passwords are at least 12 characters and sign out your other devices.
         </div>

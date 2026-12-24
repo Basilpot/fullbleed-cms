@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { Trash2, Shield, UserPlus, Copy, RefreshCw } from "lucide-react";
+import { Trash2, UserPlus, Copy, RefreshCw } from "lucide-react";
 
 type Member = { id: string; name: string; email: string; imageUrl: string | null; role: "owner" | "editor"; createdAt: string };
 // password is null when the email already had an account (it keeps its own).
@@ -145,12 +144,12 @@ export default function MembersPage() {
     <div className="space-y-6">
       <PageHeader title="Members" description="People with access to this workspace" />
 
-      <form onSubmit={addMember} className="flex flex-wrap items-end gap-3 rounded-xl border p-4">
-        <div className="flex flex-col gap-1">
+      <form onSubmit={addMember} className="flex flex-wrap items-end gap-3 rounded-lg bg-card p-4">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="member-name">Name</Label>
           <Input id="member-name" placeholder="Jane Doe" value={newName} onChange={(e) => setNewName(e.target.value)} className="min-w-48" />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="member-email">Email</Label>
           <Input
             id="member-email"
@@ -162,9 +161,9 @@ export default function MembersPage() {
             className="min-w-64"
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="member-password">Password</Label>
-          <div className="flex gap-1">
+          <div className="flex items-center gap-1">
             <Input
               id="member-password"
               minLength={12}
@@ -178,10 +177,10 @@ export default function MembersPage() {
             </Button>
           </div>
         </div>
-        <div className="flex flex-col gap-1">
-          <Label>Role</Label>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="member-role">Role</Label>
           <Select value={newRole} onValueChange={(role) => setNewRole(role as "owner" | "editor")}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger id="member-role" className="w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -200,7 +199,7 @@ export default function MembersPage() {
       </form>
 
       {credentials && (
-        <div className="rounded-xl border border-dashed p-4 text-sm">
+        <div className="rounded-lg bg-primary-container p-4 text-sm text-on-primary-container">
           <div className="mb-2 flex items-center gap-2">
             <span className="font-medium">
               {credentials.password
@@ -211,7 +210,7 @@ export default function MembersPage() {
               <Copy /> Copy
             </Button>
           </div>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-muted px-3 py-2 font-mono text-xs break-all">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-sm bg-surface-lowest px-3 py-2 text-foreground font-mono text-xs break-all">
             <dt className="text-muted-foreground">Login</dt>
             <dd>{credentials.loginUrl}</dd>
             <dt className="text-muted-foreground">Email</dt>
@@ -227,7 +226,7 @@ export default function MembersPage() {
         </div>
       )}
 
-      <div className="rounded-xl border">
+      <div className="overflow-hidden rounded-lg bg-card">
         <div className="border-b px-4 py-3 text-sm font-medium">Members</div>
         {loading ? (
           <div className="p-4 text-sm text-muted-foreground">Loading…</div>
@@ -237,22 +236,17 @@ export default function MembersPage() {
           <ul className="divide-y">
             {members.map((member) => (
               <li key={member.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container text-sm font-medium">
                   {member.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate font-medium">{member.name}</span>
-                    {member.role === "owner" && (
-                      <Badge variant="secondary" className="gap-1">
-                        <Shield /> Owner
-                      </Badge>
-                    )}
                   </div>
                   <div className="truncate text-sm text-muted-foreground">{member.email}</div>
                 </div>
                 <Select value={member.role} onValueChange={(role) => setRole(member, role as "owner" | "editor")}>
-                  <SelectTrigger className="w-32">
+                  <SelectTrigger className="w-32" aria-label={`Role for ${member.name}`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

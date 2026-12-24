@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import Link from "next/link";
 import { PaperArt } from "@/components/paper-art";
 import { LoginForm } from "./login-form";

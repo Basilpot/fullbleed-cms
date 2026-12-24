@@ -202,11 +202,11 @@ export default function Authors() {
               width={40}
               height={40}
               alt={`${row.original.name}'s profile picture`}
-              className="rounded-sm object-cover size-12"
+              className="size-10 rounded-full object-cover"
               unoptimized
             />
           ) : (
-            <div className="h-10 w-10 rounded-sm border" />
+            <div className="size-10 rounded-full bg-surface-highest" />
           )}
           <button
             type="button"
@@ -223,7 +223,7 @@ export default function Authors() {
       header: "Status",
       cell: ({ row }) =>
         row.original.status ?? (
-          <Badge className="bg-green-700">Active</Badge>
+          <Badge className="bg-primary">Active</Badge>
         ),
     },
     {
@@ -353,7 +353,7 @@ export default function Authors() {
                   })}
                 />
                 {errors.password && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-sm text-destructive">
                     {errors.password.message}
                   </p>
                 )}
@@ -370,7 +370,7 @@ export default function Authors() {
             </div>
 
             {errors.email && (
-              <p className="text-sm text-red-500">{errors.email.message}</p>
+              <p className="text-sm text-destructive">{errors.email.message}</p>
             )}
           </form>
 

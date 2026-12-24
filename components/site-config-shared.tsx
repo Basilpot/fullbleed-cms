@@ -245,7 +245,7 @@ export function FileUploadLabel({
   }
   return (
     <Label
-      className={`flex h-9 cursor-pointer items-center rounded-md border border-input px-3 text-xs font-medium text-muted-foreground hover:bg-muted shrink-0 ${busy ? "pointer-events-none opacity-50" : ""}`}
+      className={`state-layer relative flex h-10 cursor-pointer items-center rounded-full border border-border px-4 shrink-0 ${busy ? "pointer-events-none opacity-50" : ""}`}
     >
       {busy ? "Uploading\u2026" : "Upload"}
       <input
@@ -299,7 +299,7 @@ export function SettingsHeader({
 }) {
   return (
     <div className="mb-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-[28px] leading-9 font-normal">{title}</h1>
       <p className="text-sm text-muted-foreground mt-1">{description}</p>
     </div>
   );

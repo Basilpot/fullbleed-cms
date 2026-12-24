@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
-import { interTight, livvic } from "@/lib/font";
+import { robotoFlex } from "@/lib/font";
 import { NoticeBanner } from "@/components/notice-banner";
 
 export const metadata: Metadata = {
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={livvic.className}>
-      <body className={`${livvic.variable} ${interTight.variable} antialiased`}>
+    <html lang="en" className={robotoFlex.variable}>
+      <body className="antialiased">
         <NoticeBanner />
         {children}
       </body>

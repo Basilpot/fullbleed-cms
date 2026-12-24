@@ -5,6 +5,11 @@ Format: `## YYYY-MM-DD` sections with `- bullet` entries.
 
 ## 2026-12-24
 
+- **New look.** The dashboard, login, signup and admin follow Material 3 Expressive: a
+  green colour scheme built from the brand colour, Roboto Flex, rounder shapes, larger
+  controls. The menu highlights the right section while you edit a post or service.
+- **Faster.** Post and service lists no longer download every article's full text, the
+  editor loads only where it is used, and saving tags takes one database round trip.
 - **Security.** A workspace could strip tags from another workspace's posts, and use its
   categories; both are refused. Uploaded HTML and SVG files, tag descriptions and embeds
   can no longer run scripts in the dashboard.

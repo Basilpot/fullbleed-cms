@@ -56,7 +56,7 @@ function ShortcodeNodeView({ node, updateAttributes, deleteNode, selected }: Nod
   return (
     <NodeViewWrapper
       contentEditable={false}
-      className={`not-prose group relative my-4 rounded-lg border bg-muted/40 p-3 ${
+      className={`not-prose group relative my-4 rounded-md bg-surface-high p-3 ${
         selected ? "ring-2 ring-primary ring-offset-2" : ""
       }`}
     >
@@ -83,7 +83,7 @@ function ShortcodeNodeView({ node, updateAttributes, deleteNode, selected }: Nod
             value={attrs.slug}
             onChange={(e) => updateAttributes({ slug: e.target.value })}
             placeholder="post-slug"
-            className="h-7 w-56 rounded-md border bg-background px-2 text-xs text-foreground"
+            className="h-7 w-56 rounded-sm border border-input bg-surface-lowest px-2 text-xs text-foreground"
           />
         </label>
       </div>

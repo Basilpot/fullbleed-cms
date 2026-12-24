@@ -86,7 +86,7 @@ export default function AdminUsersPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Users</h1>
+          <h1 className="text-[28px] leading-9 font-normal">Users</h1>
           <p className="text-sm text-muted-foreground">Manage access and moderation of all registered accounts.</p>
         </div>
         <form
@@ -103,7 +103,7 @@ export default function AdminUsersPage() {
         </form>
       </div>
 
-      <div className="rounded-xl border">
+      <div className="overflow-hidden rounded-lg bg-card">
         {loading ? (
           <div className="p-4 text-sm text-muted-foreground">Loading…</div>
         ) : users.length === 0 ? (

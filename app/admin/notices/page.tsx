@@ -91,11 +91,11 @@ export default function AdminNoticesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Notices</h1>
+        <h1 className="text-[28px] leading-9 font-normal">Notices</h1>
         <p className="text-sm text-muted-foreground">Publish scheduled banners across website.</p>
       </div>
 
-      <form onSubmit={save} className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+      <form onSubmit={save} className="grid gap-4 rounded-lg bg-card p-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="title">Title</Label>
           <Input id="title" required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
@@ -138,7 +138,7 @@ export default function AdminNoticesPage() {
         </div>
       </form>
 
-      <div className="rounded-xl border">
+      <div className="overflow-hidden rounded-lg bg-card">
         {loading ? <p className="p-4 text-sm text-muted-foreground">Loading…</p> : notices.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No notices.</p> : (
           <ul className="divide-y">
             {notices.map((notice) => (
