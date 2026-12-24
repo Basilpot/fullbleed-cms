@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 
 type InfoPageCategory = {
   id: string;
@@ -106,19 +105,13 @@ export default function InfoPages() {
 
   return (
     <div>
-      <div className="flex flex-col pb-4">
-        <div className="flex justify-between items-center">
-          <PageHeader
-            title="Services"
-            description="Static pages like about and contact"
-          />
-          <Link href={`/workspace/${slug}/services/edit`}>
-            <Button size={"lg"}>
+        <PageHeader title="Services" description="Static pages like about and contact">
+          <Button asChild size="lg">
+            <Link href={`/workspace/${slug}/services/edit`}>
               <Plus /> Create New
-            </Button>
-          </Link>
-        </div>
-      </div>
+            </Link>
+          </Button>
+        </PageHeader>
 
       <div className="max-w-full">
         <DataTable
@@ -133,21 +126,16 @@ export default function InfoPages() {
                   <Button
                     key={s}
                     type="button"
-                    variant="ghost"
+                    variant={s === status ? "secondary" : "ghost"}
+                    aria-pressed={s === status}
                     onClick={() => handleStatusChange(s)}
-                    className={cn(
-                      "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-                      s === status
-                        ? "bg-foreground text-background"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
                   >
                     {s.charAt(0).toUpperCase() + s.slice(1)}
                   </Button>
                 ))}
               </div>
               <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-                <SelectTrigger className="w-44">
+                <SelectTrigger size="sm" className="w-42 border-transparent sm:w-52 bg-secondary text-secondary-foreground" aria-label="Category">
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>

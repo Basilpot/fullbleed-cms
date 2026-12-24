@@ -66,11 +66,11 @@ export function LoginForm({
     <form
       {...props}
       onSubmit={handleSubmit(onSubmit)}
-      className={cn("flex w-full max-w-sm flex-col gap-6", className)}
+      className={cn("flex w-full max-w-md flex-col gap-10", className)}
     >
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-[32px] leading-10">Welcome back</h1>
-        <p className="text-balance text-sm text-muted-foreground">
+      <div className="flex flex-col gap-4">
+        <h1 className="text-6xl leading-[1.05] font-[475] md:text-7xl">Welcome back</h1>
+        <p className="text-[22px] leading-[30px] text-muted-foreground">
           Sign in to your Fullbleed workspace
         </p>
       </div>
@@ -97,15 +97,15 @@ export function LoginForm({
           />
         </Field>
         <Field>
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
             {isLoading ? "Signing in..." : "Sign in"}
           </Button>
         </Field>
       </FieldGroup>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-muted-foreground">
         New to Fullbleed?{" "}
         <Link
-          className="text-foreground underline underline-offset-4"
+          className="text-primary underline underline-offset-4"
           href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
         >
           Create a workspace

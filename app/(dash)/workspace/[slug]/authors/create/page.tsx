@@ -111,14 +111,14 @@ export default function AddOrEditAuthor() {
   };
 
   return (
-    <div className="w-full max-w-3xl">
-      <h1 className="mb-6 text-[28px] leading-9 font-normal">
+    <div className="rounded-panel bg-card p-5 md:p-10">
+      <h1 className="mb-8 text-4xl leading-[1.1] font-[475] md:text-6xl">
         {isEdit ? "Edit Author" : "Add Author"}
       </h1>
 
       {message && <p className="mb-6 text-sm text-destructive">{message}</p>}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl space-y-6">
         {/* Two-column inputs */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="flex flex-col gap-2">

@@ -1,7 +1,7 @@
-import { Roboto_Flex } from "next/font/google";
+import { Google_Sans } from "next/font/google";
 
-// Material 3's typeface. One variable file covers every weight.
-export const robotoFlex = Roboto_Flex({
+// The typeface of Google's own Material 3 site. One variable file covers every weight.
+export const googleSans = Google_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
 });

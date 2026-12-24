@@ -200,12 +200,11 @@ export default function Tags() {
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-4">
-          <Button size="lg" onClick={() => openEditDialog(row.original)}>
+          <Button variant="secondary" onClick={() => openEditDialog(row.original)}>
             <Edit3 size={12} /> Edit
           </Button>
           <Button
-            size="lg"
-            variant="secondary"
+            variant="ghost"
             onClick={() => {
               setCurrentTagId(row.original.id);
               setIsDeleteDialogOpen(true);
@@ -220,13 +219,13 @@ export default function Tags() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div>
         <PageHeader
           title="Tags"
           description="Group related posts so readers can find them"
         >
           <Button size="lg" onClick={openCreateDialog}>
-            <LucidePlus className="mr-2" size={18} />
+            <LucidePlus />
             Add New Tag
           </Button>
         </PageHeader>
@@ -256,7 +255,7 @@ export default function Tags() {
           <form
             id="tag-form"
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+            className="flex flex-1 flex-col gap-4 overflow-y-auto px-6"
           >
             <div className="space-y-2">
               <Label className="flex gap-4 items-center">Tag Name</Label>
@@ -293,9 +292,9 @@ export default function Tags() {
             <DialogDescription>This action cannot be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button onClick={() => setIsDeleteDialogOpen(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setIsDeleteDialogOpen(false)}>Cancel</Button>
             <Button
-              variant="secondary"
+              variant="destructive"
               onClick={() => {
                 if (currentTagId) deleteTag(currentTagId);
                 setIsDeleteDialogOpen(false);

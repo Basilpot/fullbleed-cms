@@ -82,7 +82,7 @@ export function TagInput({
   return (
     <div className="relative">
       <div
-        className="flex min-h-12 w-full flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent px-3 py-1 hover:border-foreground focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:ring-inset"
+        className="flex min-h-14 w-full flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent px-3 py-1 hover:border-foreground focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:ring-inset"
         onClick={() => inputRef.current?.focus()}
       >
         {selected.map((tag) => (

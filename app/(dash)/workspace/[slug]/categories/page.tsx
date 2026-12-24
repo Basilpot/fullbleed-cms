@@ -227,12 +227,11 @@ export default function InfoPageCategories() {
         const cat = row.original;
         return (
           <div className="flex gap-4">
-            <Button size="lg" onClick={() => openEdit(cat)}>
+            <Button variant="secondary" onClick={() => openEdit(cat)}>
               <Edit3 size={12} /> Edit
             </Button>
             <Button
-              size="lg"
-              variant="secondary"
+              variant="ghost"
               onClick={() => requestDelete(cat)}
             >
               <Trash2Icon size={12} /> Delete
@@ -245,13 +244,13 @@ export default function InfoPageCategories() {
 
   return (
     <div className="space-y-6">
-      <div className="mb-6">
+      <div>
         <PageHeader
-          title="Content Categories"
+          title="Categories"
           description="Categories shared by pages and posts"
         >
           <Button size="lg" onClick={openCreate}>
-            <Plus className="h-4 w-4 mr-1" /> Create New
+            <Plus /> Create New
           </Button>
         </PageHeader>
       </div>
@@ -273,9 +272,9 @@ export default function InfoPageCategories() {
               {editingId ? "Edit Category" : "New Category"}
             </SheetTitle>
           </SheetHeader>
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6">
             <div className="flex flex-col gap-1.5">
-              <Label className="font-bold text-sm">Name</Label>
+              <Label>Name</Label>
               <Input
                 value={form.categoryName}
                 onChange={(e) =>
@@ -285,7 +284,7 @@ export default function InfoPageCategories() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label className="font-bold text-sm">
+              <Label>
                 Handle{" "}
                 <span className="text-muted-foreground font-normal text-xs">
                   (unique, lowercase, hyphenated)

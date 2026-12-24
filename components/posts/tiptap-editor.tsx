@@ -70,7 +70,7 @@ function ToolbarGroup({ children }: { children: React.ReactNode }) {
 }
 
 function ToolbarSeparator() {
-  return <div className="w-px h-6 bg-border mx-1" />;
+  return <div className="w-px h-6 bg-border mx-1 self-center" />;
 }
 
 function ToolbarButton({
@@ -91,7 +91,7 @@ function ToolbarButton({
       type="button"
       variant="ghost"
       size="sm"
-      className={`h-8 w-8 p-0 shrink-0 ${active ? "bg-secondary text-secondary-foreground" : ""}`}
+      className={`size-10 p-0 shrink-0 ${active ? "bg-secondary text-secondary-foreground" : ""}`}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       disabled={disabled}
@@ -253,7 +253,7 @@ function EditorToolbar({
         ref={toolbarRef}
         role="toolbar"
         aria-label="Text formatting"
-        className="sticky top-0 z-10 rounded-t-lg border-b bg-muted p-1 flex flex-wrap gap-0.5"
+        className="sticky top-0 z-10 rounded-t-xl border-b bg-muted p-1 flex flex-wrap gap-0.5"
         onKeyDown={handleKeyDown}
       >
         {/* Text formatting */}
@@ -515,7 +515,7 @@ function EditorBubbleMenu({ editor }: { editor: Editor }) {
           >
             <Code className="h-4 w-4" />
           </BubbleButton>
-          <div className="w-px h-6 bg-border mx-1" />
+          <div className="w-px h-6 bg-border mx-1 self-center" />
           <BubbleButton
             onClick={() => setShowLinkInput(true)}
             active={editor.isActive("link")}
@@ -571,7 +571,7 @@ function BubbleLinkInput({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-8 w-8 p-0"
+        className="size-10 p-0"
         onClick={() => onConfirm(url)}
         title="Apply link"
       >
@@ -582,7 +582,7 @@ function BubbleLinkInput({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-8 w-8 p-0 text-destructive"
+          className="size-10 p-0 text-destructive"
           onClick={onRemove}
           title="Remove link"
         >
@@ -609,7 +609,7 @@ function BubbleButton({
       type="button"
       variant="ghost"
       size="sm"
-      className={`h-8 w-8 p-0 ${active ? "bg-secondary text-secondary-foreground" : ""}`}
+      className={`size-10 p-0 ${active ? "bg-secondary text-secondary-foreground" : ""}`}
       onClick={onClick}
       title={title}
     >
@@ -910,7 +910,7 @@ export function TipTapEditor({
 
   if (!editor) {
     return (
-      <div className="border border-input rounded-lg flex flex-col overflow-hidden" style={{ height: typeof minHeight === "number" ? `${minHeight}px` : minHeight }}>
+      <div className="border border-input rounded-xl flex flex-col overflow-hidden" style={{ height: typeof minHeight === "number" ? `${minHeight}px` : minHeight }}>
         <div className="p-4 text-muted-foreground">Loading editor...</div>
       </div>
     );
@@ -918,7 +918,7 @@ export function TipTapEditor({
 
   return (
     <div
-      className={`border border-input rounded-lg flex flex-col ${focusMode === "spotlight" ? "spotlight-mode" : ""}`}
+      className={`border border-input rounded-xl flex flex-col ${focusMode === "spotlight" ? "spotlight-mode" : ""}`}
       style={{ minHeight: typeof minHeight === "number" ? `${minHeight}px` : minHeight }}
     >
       <EditorToolbar

@@ -179,11 +179,11 @@ const InfoPageFormInner = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} className="rounded-panel bg-card p-5 md:p-10">
       <div>
         {/* Header */}
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-[28px] leading-9 font-normal">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-4xl leading-[1.1] font-[475] md:text-6xl">
             {id ? "Edit Page" : "Add New Page"}
           </h2>
           <div className="btn-group flex gap-2 justify-center items-center">
@@ -259,6 +259,7 @@ const InfoPageFormInner = () => {
               <div className="flex gap-2 items-center">
                 <Input {...register("slug")} />
                 <Button
+                  variant="secondary"
                   type="button"
                   onClick={() =>
                     setValue("slug", generateSlug(getValues("title")))
@@ -332,7 +333,7 @@ const InfoPageFormInner = () => {
           </div>
 
           {/* Content */}
-          <div>
+          <div className="flex flex-col gap-2">
             <Label htmlFor="content">
               Content
             </Label>

@@ -5,9 +5,10 @@ Format: `## YYYY-MM-DD` sections with `- bullet` entries.
 
 ## 2026-12-24
 
-- **New look.** The dashboard, login, signup and admin follow Material 3 Expressive: a
-  green colour scheme built from the brand colour, Roboto Flex, rounder shapes, larger
-  controls. The menu highlights the right section while you edit a post or service.
+- **New look.** The whole interface follows Google's Material 3 site: purple, dark by
+  default with a light switch, Google Sans, very large titles and colourful art. Pages are
+  grouped into Home, Content, Media, People and Site, in a rail on wide screens and a
+  bottom bar on phones, with tabs between related pages.
 - **Login limit.** Five wrong passwords for an account block further tries from that
   network for 15 minutes.
 - **Image uploads.** Images of any size are shrunk in the browser before upload: at most

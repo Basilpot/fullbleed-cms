@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
-import { robotoFlex } from "@/lib/font";
+import { googleSans } from "@/lib/font";
 import { NoticeBanner } from "@/components/notice-banner";
 
 export const metadata: Metadata = {
@@ -20,9 +20,15 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before first paint, so someone using the light theme never sees a dark flash.
+const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch{}`;
+
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={robotoFlex.variable}>
+    <html lang="en" className={googleSans.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="antialiased">
         <NoticeBanner />
         {children}

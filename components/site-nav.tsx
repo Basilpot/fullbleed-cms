@@ -3,16 +3,16 @@ import { Github } from "lucide-react";
 
 export function SiteNav() {
   return (
-    <header className="bg-surface-mid">
+    <header className="bg-sidebar">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
         <Link href="/" className="flex items-center">
           <img
             src="/fullbleed-logo.svg"
             alt="Fullbleed"
-            className="h-6 w-auto"
+            className="h-7 w-auto dark:invert"
           />
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex items-center gap-4 text-base">
           <Link href="/docs" className="text-muted-foreground transition-colors hover:text-foreground">
             Docs
           </Link>

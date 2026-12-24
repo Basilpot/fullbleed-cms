@@ -7,12 +7,13 @@ export function Toaster(props: ToasterProps) {
   return (
     <Sonner
       position="bottom-center"
+      mobileOffset={{ bottom: 104 }}
       style={
         {
           "--normal-bg": "var(--md-inverse-surface)",
           "--normal-text": "var(--md-inverse-on-surface)",
           "--normal-border": "transparent",
-          "--border-radius": "4px",
+          "--border-radius": "12px",
         } as React.CSSProperties
       }
       {...props}

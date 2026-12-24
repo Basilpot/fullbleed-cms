@@ -199,12 +199,11 @@ export default function RedirectsManager() {
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-4">
-          <Button size="lg" onClick={() => openEdit(row.original)}>
+          <Button variant="secondary" onClick={() => openEdit(row.original)}>
             <Edit3 size={12} /> Edit
           </Button>
           <Button
-            size="lg"
-            variant="secondary"
+            variant="ghost"
             onClick={() => setPendingDelete(row.original)}
           >
             <Trash2Icon size={12} /> Delete
@@ -216,13 +215,13 @@ export default function RedirectsManager() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div>
         <PageHeader
           title="Redirects"
-          description="Add or update URL redirects. Redirects are automatically applied when a page or activity slug is changed. If something needs manual intervention that can be changed manually here."
+          description="Send old addresses to new ones. Changing a page address adds one for you."
         >
           <Button size="lg" onClick={openCreate}>
-            <Plus className="mr-1" size={16} />
+            <Plus />
             Add Redirect
           </Button>
         </PageHeader>
@@ -244,9 +243,9 @@ export default function RedirectsManager() {
               {editingId ? "Edit Redirect" : "Add Redirect"}
             </SheetTitle>
           </SheetHeader>
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6">
             <div className="space-y-1.5">
-              <Label className="font-bold text-sm">From</Label>
+              <Label>From</Label>
               <Input
                 value={from}
                 onChange={(e) => setFrom(sanitizePath(e.target.value))}
@@ -254,7 +253,7 @@ export default function RedirectsManager() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="font-bold text-sm">To</Label>
+              <Label>To</Label>
               <Input
                 value={to}
                 onChange={(e) => setTo(sanitizePath(e.target.value))}
@@ -296,7 +295,7 @@ export default function RedirectsManager() {
             >
               Cancel
             </Button>
-            <Button variant="secondary" onClick={handleDelete} disabled={saving}>
+            <Button variant="destructive" onClick={handleDelete} disabled={saving}>
               Delete
             </Button>
           </DialogFooter>

@@ -203,7 +203,7 @@ export function CropDialog({ open, onOpenChange, media, onCropComplete }: CropDi
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={processing} className="rounded-full border-border">
             Cancel
           </Button>
-          <Button onClick={handleApply} disabled={processing || !croppedAreaPixels} className="rounded-full bg-primary text-white hover:bg-primary/90">
+          <Button onClick={handleApply} disabled={processing || !croppedAreaPixels}>
             {processing ? (
               <>
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />

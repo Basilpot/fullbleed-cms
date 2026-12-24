@@ -96,7 +96,7 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
           <SheetTitle className="text-foreground">Insert from URL</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-4">
+        <div className="flex-1 space-y-4 overflow-y-auto px-6">
           <div className="space-y-1">
             <Label className="text-sm font-medium text-foreground">Image URL <span className="text-destructive">*</span></Label>
             <div className="relative">
@@ -138,7 +138,7 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute top-1 right-1 bg-white/80 rounded-full p-1 hover:bg-white transition-colors"
+                  className="absolute top-1 right-1 rounded-full bg-surface-highest p-1.5"
                 >
                   <ExternalLink className="h-3 w-3" />
                 </a>
@@ -207,7 +207,7 @@ export function AddMediaUrlSheet({ open, onOpenChange, onSuccess }: AddMediaUrlS
         </div>
 
         <SheetFooter>
-          <Button onClick={handleSubmit} disabled={saving} className="rounded-full bg-primary text-white hover:bg-primary/90">
+          <Button onClick={handleSubmit} disabled={saving}>
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />

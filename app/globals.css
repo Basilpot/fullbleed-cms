@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(html:not(.light), html:not(.light) *));
 
 @theme inline {
     --font-sans: var(--font-sans);
@@ -55,6 +55,7 @@
     --color-scrim: rgb(0 0 0 / 0.32);
 
     /* M3 corner scale: 4 8 12 16 20 28 32 48. */
+    --radius-panel: 24px;
     --radius-xs: 4px;
     --radius-sm: 8px;
     --radius-md: 12px;
@@ -63,6 +64,14 @@
     --radius-2xl: 28px;
     --radius-3xl: 32px;
     --radius-4xl: 48px;
+
+    /* One step larger than Tailwind's defaults: the interface is meant to feel big. */
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: 1.125rem;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.375rem;
+    --text-base: 1.0625rem;
+    --text-base--line-height: 1.625rem;
 
     /* M3 elevation levels 1-3. */
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
@@ -74,40 +83,77 @@
     --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
-/* M3 colour roles: tonal-spot scheme generated from the seed #3a5a40 with
-   @material/material-color-utilities. To rebrand, regenerate this block. */
+/* M3 colour roles. Dark is the default; .light on <html> switches. Accents are a
+   tonal-spot scheme generated from the M3 purple #6750A4 with
+   @material/material-color-utilities; the dark neutrals and tonal colours match
+   m3.material.io. */
 :root {
-  --md-primary: #326941;
+  color-scheme: dark;
+  --md-primary: #cfbdfe;
+  --md-on-primary: #36275d;
+  --md-primary-container: #4d3d75;
+  --md-on-primary-container: #e9ddff;
+  --md-secondary: #cbc2db;
+  --md-on-secondary: #332d41;
+  --md-secondary-container: #45455a;
+  --md-on-secondary-container: #e2e0fb;
+  --md-tertiary: #efb8c8;
+  --md-on-tertiary: #4a2532;
+  --md-tertiary-container: #553f5d;
+  --md-on-tertiary-container: #f7d8ff;
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffdad6;
+  --md-surface: #141314;
+  --md-on-surface: #e6e1e3;
+  --md-on-surface-variant: #cbc4cc;
+  --md-surface-container-lowest: #0f0e0f;
+  --md-surface-container-low: #1c1b1d;
+  --md-surface-container: #211f21;
+  --md-surface-container-high: #2b292c;
+  --md-surface-container-highest: #363437;
+  --md-outline: #948f99;
+  --md-outline-variant: #49454e;
+  --md-inverse-surface: #e6e0e9;
+  --md-inverse-on-surface: #322f35;
+  --md-inverse-primary: #65558f;
+}
+
+.light {
+  color-scheme: light;
+  --md-primary: #65558f;
   --md-on-primary: #ffffff;
-  --md-primary-container: #b4f1bd;
-  --md-on-primary-container: #18512b;
-  --md-secondary: #506352;
+  --md-primary-container: #e9ddff;
+  --md-on-primary-container: #4d3d75;
+  --md-secondary: #625b71;
   --md-on-secondary: #ffffff;
-  --md-secondary-container: #d3e8d2;
-  --md-on-secondary-container: #394b3b;
-  --md-tertiary: #3a656e;
+  --md-secondary-container: #e8def8;
+  --md-on-secondary-container: #4a4458;
+  --md-tertiary: #7e5260;
   --md-on-tertiary: #ffffff;
-  --md-tertiary-container: #bdeaf5;
-  --md-on-tertiary-container: #204d55;
+  --md-tertiary-container: #ffd9e3;
+  --md-on-tertiary-container: #633b48;
   --md-error: #ba1a1a;
   --md-on-error: #ffffff;
   --md-error-container: #ffdad6;
   --md-on-error-container: #93000a;
-  --md-surface: #f6fbf3;
-  --md-on-surface: #181d18;
-  --md-on-surface-variant: #414941;
-  --md-surface-dim: #d7dbd4;
+  --md-surface: #fdf7ff;
+  --md-on-surface: #1d1b20;
+  --md-on-surface-variant: #49454e;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f1f5ed;
-  --md-surface-container: #ebefe7;
-  --md-surface-container-high: #e5eae2;
-  --md-surface-container-highest: #dfe4dc;
-  --md-outline: #717970;
-  --md-outline-variant: #c1c9be;
-  --md-inverse-surface: #2d322c;
-  --md-inverse-on-surface: #eef2ea;
-  --md-inverse-primary: #99d4a3;
+  --md-surface-container-low: #f8f2fa;
+  --md-surface-container: #f2ecf4;
+  --md-surface-container-high: #ece6ee;
+  --md-surface-container-highest: #e6e0e9;
+  --md-outline: #7a757f;
+  --md-outline-variant: #cac4cf;
+  --md-inverse-surface: #322f35;
+  --md-inverse-on-surface: #f5eff7;
+  --md-inverse-primary: #cfbdfe;
+}
 
+:root {
   /* shadcn token names, mapped onto the roles above. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
@@ -153,12 +199,12 @@
         @apply font-sans;
     }
     body {
-        @apply bg-background text-foreground font-sans;
+        @apply bg-background text-foreground font-sans text-base;
     }
     h1,
     h2,
     h3 {
-        font-weight: 500;
+        font-weight: 475;
     }
 }
 

@@ -1,7 +1,5 @@
 import { cookies } from "next/headers";
-import { AppSidebar } from "@/components/app-sidebar";
-import { SiteHeader } from "@/components/sidebar/site-header";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { AppNav, NavProvider } from "@/components/app-nav";
 import { Toaster } from "@/components/ui/sonner";
 import { redirect } from "next/navigation";
 import { LAST_WORKSPACE_COOKIE, landingSessionFor, sessionFor, workspacesFor } from "@/lib/server/auth";
@@ -27,34 +25,25 @@ const AdminDashboardLayout = async ({
   if (!session) redirect("/login");
   if (session.workspace_slug !== slug) redirect(`/workspace/${session.workspace_slug}/dashboard`);
 
+  const workspace = workspaces.find((option) => option.slug === slug) ?? {
+    slug,
+    name: session.workspace_name ?? FALLBACK_NAME,
+    role: "editor" as const,
+  };
+
   return (
-    <SidebarProvider
-      defaultOpen
-      style={
-        {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 16)",
-        } as React.CSSProperties
-      }
-    >
-      <AppSidebar
-        workspaceSlug={slug}
-        workspaceName={session.workspace_name}
-        workspaces={workspaces}
-        user={{ name: session.name, email: session.email }}
-      />
-      <SidebarInset className="min-h-screen flex flex-col">
-        <SiteHeader />
-        <div className="min-w-0 flex-1 px-4 pb-8 md:px-6">{children}</div>
-        <div>
-          <div className="flex items-center justify-center px-4 py-3 text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} {session.workspace_name ?? FALLBACK_NAME}
-          </div>
-        </div>
-        <Toaster />
-        <RememberWorkspace slug={slug} />
-      </SidebarInset>
-    </SidebarProvider>
+    <NavProvider base={`/workspace/${slug}`} role={workspace.role}>
+      <div className="flex min-h-svh flex-col md:flex-row">
+        <AppNav
+          workspace={workspace}
+          workspaces={workspaces.length ? workspaces : [workspace]}
+          user={{ name: session.name, email: session.email }}
+        />
+        <main className="min-w-0 flex-1 p-2 pb-28 md:pb-2">{children}</main>
+      </div>
+      <Toaster />
+      <RememberWorkspace slug={slug} />
+    </NavProvider>
   );
 };
 

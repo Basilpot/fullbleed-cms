@@ -138,10 +138,10 @@ function TeamRow({
       <TableCell>{member.license || dash}</TableCell>
       <TableCell>
         <div className="flex gap-4">
-          <Button size="lg" onClick={onEdit}>
+          <Button variant="secondary" onClick={onEdit}>
             <Edit3 size={12} /> Edit
           </Button>
-          <Button size="lg" variant="secondary" onClick={onDelete}>
+          <Button variant="ghost" onClick={onDelete}>
             <Trash2Icon size={12} /> Delete
           </Button>
         </div>
@@ -275,19 +275,19 @@ export default function Team() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div>
         <PageHeader
           title="Team"
-          description="Team profiles shown on your website. These are not dashboard accounts — manage those under Members."
+          description="The people shown on your website"
         >
           <Button size="lg" onClick={openCreate}>
-            <LucidePlus className="mr-2" size={18} />
+            <LucidePlus />
             Add Team Member
           </Button>
         </PageHeader>
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-surface-lowest">
+      <div className="overflow-hidden rounded-panel border bg-surface-lowest">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -295,7 +295,7 @@ export default function Team() {
           onDragEnd={onDragEnd}
         >
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-card">
               <TableRow>
                 <TableHead className="w-10">
                   <span className="sr-only">Reorder</span>
@@ -350,7 +350,7 @@ export default function Team() {
           <form
             id="team-form"
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+            className="flex flex-1 flex-col gap-4 overflow-y-auto px-6"
           >
             <div className="space-y-2">
               <Label>Photo (optional)</Label>
@@ -378,7 +378,7 @@ export default function Team() {
                   onClick={() => setPickerOpen(true)}
                   className="flex size-32 shrink-0 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
                 >
-                  <Plus className="mb-1 size-5" />
+                  <Plus />
                   <span className="text-xs font-medium">Add Media</span>
                 </button>
               )}

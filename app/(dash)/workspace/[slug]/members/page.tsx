@@ -141,15 +141,15 @@ export default function MembersPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <PageHeader title="Members" description="People with access to this workspace" />
 
-      <form onSubmit={addMember} className="flex flex-wrap items-end gap-3 rounded-lg bg-card p-4">
-        <div className="flex flex-col gap-2">
+      <form onSubmit={addMember} className="flex flex-wrap items-end gap-3 rounded-panel bg-card p-6 md:p-8">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto">
           <Label htmlFor="member-name">Name</Label>
-          <Input id="member-name" placeholder="Jane Doe" value={newName} onChange={(e) => setNewName(e.target.value)} className="min-w-48" />
+          <Input id="member-name" placeholder="Jane Doe" value={newName} onChange={(e) => setNewName(e.target.value)} className="sm:min-w-48" />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto">
           <Label htmlFor="member-email">Email</Label>
           <Input
             id="member-email"
@@ -158,10 +158,10 @@ export default function MembersPage() {
             placeholder="teammate@example.com"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            className="min-w-64"
+            className="sm:min-w-64"
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto">
           <Label htmlFor="member-password">Password</Label>
           <div className="flex items-center gap-1">
             <Input
@@ -169,7 +169,7 @@ export default function MembersPage() {
               minLength={12}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="min-w-48 font-mono"
+              className="font-mono sm:min-w-48"
               autoComplete="off"
             />
             <Button type="button" variant="outline" size="icon" onClick={() => setNewPassword(generatePassword())} aria-label="Generate password">
@@ -177,7 +177,7 @@ export default function MembersPage() {
             </Button>
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto">
           <Label htmlFor="member-role">Role</Label>
           <Select value={newRole} onValueChange={(role) => setNewRole(role as "owner" | "editor")}>
             <SelectTrigger id="member-role" className="w-32">
@@ -192,7 +192,7 @@ export default function MembersPage() {
         <Button type="submit" className="ml-auto" disabled={adding}>
           <UserPlus /> {adding ? "Adding…" : "Add member"}
         </Button>
-        <p className="w-full text-xs text-muted-foreground">
+        <p className="w-full text-sm text-muted-foreground">
           Creates a login for a new email and adds it to this workspace — no email is sent. If the email already has a Fullbleed account,
           they keep their own password (the one above is ignored) and switch to this workspace from the workspace menu.
         </p>
@@ -226,8 +226,8 @@ export default function MembersPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg bg-card">
-        <div className="border-b px-4 py-3 text-sm font-medium">Members</div>
+      <div className="overflow-hidden rounded-panel bg-card">
+        <div className="border-b px-6 py-5 text-2xl font-[475]">Members</div>
         {loading ? (
           <div className="p-4 text-sm text-muted-foreground">Loading…</div>
         ) : members.length === 0 ? (
@@ -235,8 +235,8 @@ export default function MembersPage() {
         ) : (
           <ul className="divide-y">
             {members.map((member) => (
-              <li key={member.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container text-sm font-medium">
+              <li key={member.id} className="flex flex-wrap items-center gap-4 px-6 py-5">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container text-lg font-medium">
                   {member.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">

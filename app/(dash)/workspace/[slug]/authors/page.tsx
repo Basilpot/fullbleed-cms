@@ -230,12 +230,11 @@ export default function Authors() {
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-4">
-          <Button size="lg" onClick={() => openEditDialog(row.original)}>
+          <Button variant="secondary" onClick={() => openEditDialog(row.original)}>
             <Edit3 size={12} /> Edit
           </Button>
           <Button
-            size="lg"
-            variant="secondary"
+            variant="ghost"
             onClick={() => {
               setCurrentAuthorId(row.original.id);
               setIsDeleteDialogOpen(true);
@@ -250,13 +249,13 @@ export default function Authors() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div>
         <PageHeader
           title="Authors"
           description="Manage your authors here. Authors can post articles and informational contents."
         >
           <Button size="lg" onClick={openCreateDialog}>
-            <LucidePlus className="mr-2" size={18} />
+            <LucidePlus />
             Add New Author
           </Button>
         </PageHeader>
@@ -286,7 +285,7 @@ export default function Authors() {
           <form
             id="author-form"
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+            className="flex flex-1 flex-col gap-4 overflow-y-auto px-6"
           >
             <div className="space-y-2">
               <Label>Profile Image</Label>
@@ -313,7 +312,7 @@ export default function Authors() {
                   onClick={() => setPickerOpen(true)}
                   className="flex flex-col items-center justify-center w-32 h-32 border border-dashed rounded-md cursor-pointer text-muted-foreground hover:bg-primary/10 hover:text-foreground transition-colors shrink-0"
                 >
-                  <Plus className="h-5 w-5 mb-1" />
+                  <Plus />
                   <span className="text-xs font-medium">Add Media</span>
                 </button>
               )}

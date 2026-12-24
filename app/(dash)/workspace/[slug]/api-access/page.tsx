@@ -61,13 +61,13 @@ export default function ApiAccessPage() {
     }).then((payload) => setKeys(((payload as { data?: ApiKey[] }).data) ?? [])).catch((reason) => setError(reason.message));
   }, []);
 
-  return <div className="space-y-6">
+  return <div className="space-y-2">
     <PageHeader title="API Access" description="Publishable API keys for client websites." />
-    <div className="flex justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-panel bg-card p-6 md:p-8">
       <p className="max-w-xl text-sm text-muted-foreground">Keys authenticate your site&apos;s calls to the public content API. Send them as <code className="rounded bg-muted px-1 py-0.5 text-xs">Authorization: Bearer kb_pub_…</code> from your site.</p>
       <Button onClick={create} disabled={!!error}>Create API key</Button>
     </div>
-    <div className="flex gap-3 rounded-md bg-tertiary-container p-4 text-on-tertiary-container">
+    <div className="flex gap-4 rounded-panel bg-tertiary-container p-6 md:p-8 text-on-tertiary-container">
       <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
       <div className="space-y-1 text-sm">
         <p className="font-medium">Treat API keys like passwords</p>
@@ -90,12 +90,12 @@ export default function ApiAccessPage() {
       </Card>
     )}
     <Card>
-      <CardContent className="-my-4 p-0">
+      <CardContent className="-my-6 p-0">
         {error ? <p className="p-4 text-sm text-muted-foreground">{error}</p>
         : keys.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No API keys yet.</p>
         : <div className="divide-y">
           {keys.map((key) => (
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4" key={key.id}>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5" key={key.id}>
               <div>
                 <p className="font-mono text-sm">{key.prefix}…</p>
                 <p className="text-sm text-muted-foreground">Created {new Date(key.created_at).toLocaleDateString()}{key.revoked_at ? ` · Revoked ${new Date(key.revoked_at).toLocaleDateString()}` : ""}</p>
