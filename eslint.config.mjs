@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     rules: {
       // Pervasive pre-existing convention – warn instead of error.
       "@typescript-eslint/no-explicit-any": "warn",
+      // The list pages load data in effects throughout; new in react-hooks 7.
+      "react-hooks/set-state-in-effect": "warn",
     },
   },
 ]);

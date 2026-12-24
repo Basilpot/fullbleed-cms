@@ -91,7 +91,7 @@ function ToolbarButton({
       type="button"
       variant="ghost"
       size="sm"
-      className={`h-8 w-8 p-0 shrink-0 ${active ? "bg-accent text-accent-foreground" : ""}`}
+      className={`h-8 w-8 p-0 shrink-0 ${active ? "bg-secondary text-secondary-foreground" : ""}`}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       disabled={disabled}
@@ -253,7 +253,7 @@ function EditorToolbar({
         ref={toolbarRef}
         role="toolbar"
         aria-label="Text formatting"
-        className="sticky top-0 z-10 border-b bg-muted backdrop-blur p-1 flex flex-wrap gap-0.5"
+        className="sticky top-0 z-10 rounded-t-lg border-b bg-muted p-1 flex flex-wrap gap-0.5"
         onKeyDown={handleKeyDown}
       >
         {/* Text formatting */}
@@ -345,7 +345,7 @@ function EditorToolbar({
               <Link2 className="h-4 w-4" />
             </ToolbarButton>
             {showLinkPopover && (
-              <div className="absolute top-full start-0 mt-1 z-50 rounded-md border bg-popover p-3 shadow-lg">
+              <div className="absolute top-full start-0 mt-1 z-50 rounded-lg bg-popover p-3 shadow-2">
                 <div className="flex flex-col gap-2">
                   <label className="text-xs font-medium text-muted-foreground">URL</label>
                   <div className="flex items-center gap-1">
@@ -469,7 +469,7 @@ function EditorBubbleMenu({ editor }: { editor: Editor }) {
         flip: true,
         shift: true,
       }}
-      className="z-[100] flex items-center gap-0.5 rounded-lg border bg-popover p-1 shadow-lg"
+      className="z-[100] flex items-center gap-0.5 rounded-lg bg-popover p-1 shadow-2"
     >
       {showLinkInput ? (
         <BubbleLinkInput
@@ -609,7 +609,7 @@ function BubbleButton({
       type="button"
       variant="ghost"
       size="sm"
-      className={`h-8 w-8 p-0 ${active ? "bg-accent text-accent-foreground" : ""}`}
+      className={`h-8 w-8 p-0 ${active ? "bg-secondary text-secondary-foreground" : ""}`}
       onClick={onClick}
       title={title}
     >
@@ -633,7 +633,7 @@ function TableBubbleMenu({ editor }: { editor: Editor }) {
         offset: 8,
       }}
       shouldShow={({ editor: activeEditor }) => activeEditor.isActive("table")}
-      className="z-[100] flex items-center gap-0.5 rounded-lg border bg-popover p-1 shadow-lg"
+      className="z-[100] flex items-center gap-0.5 rounded-lg bg-popover p-1 shadow-2"
     >
       <BubbleButton
         onClick={() => editor.chain().focus().addColumnBefore().run()}
@@ -910,7 +910,7 @@ export function TipTapEditor({
 
   if (!editor) {
     return (
-      <div className="border rounded-md flex flex-col overflow-hidden" style={{ height: typeof minHeight === "number" ? `${minHeight}px` : minHeight }}>
+      <div className="border border-input rounded-lg flex flex-col overflow-hidden" style={{ height: typeof minHeight === "number" ? `${minHeight}px` : minHeight }}>
         <div className="p-4 text-muted-foreground">Loading editor...</div>
       </div>
     );
@@ -918,7 +918,7 @@ export function TipTapEditor({
 
   return (
     <div
-      className={`border rounded-md flex flex-col ${focusMode === "spotlight" ? "spotlight-mode" : ""}`}
+      className={`border border-input rounded-lg flex flex-col ${focusMode === "spotlight" ? "spotlight-mode" : ""}`}
       style={{ minHeight: typeof minHeight === "number" ? `${minHeight}px` : minHeight }}
     >
       <EditorToolbar

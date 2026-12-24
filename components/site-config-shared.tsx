@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { readJson } from "@/lib/read-json";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -120,7 +121,7 @@ export function useSiteConfig() {
 
   useEffect(() => {
     fetch(API)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((data) => setConfig(toForm(data?.config ?? {})))
       .catch(() => toast.error("Failed to load site config"))
       .finally(() => setLoading(false));
@@ -244,7 +245,7 @@ export function FileUploadLabel({
   }
   return (
     <Label
-      className={`flex h-9 cursor-pointer items-center rounded-md border border-input px-3 text-xs font-medium text-muted-foreground hover:bg-muted shrink-0 ${busy ? "pointer-events-none opacity-50" : ""}`}
+      className={`state-layer relative flex h-10 cursor-pointer items-center rounded-full border border-border px-4 shrink-0 ${busy ? "pointer-events-none opacity-50" : ""}`}
     >
       {busy ? "Uploading\u2026" : "Upload"}
       <input
@@ -298,7 +299,7 @@ export function SettingsHeader({
 }) {
   return (
     <div className="mb-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-[28px] leading-9 font-normal">{title}</h1>
       <p className="text-sm text-muted-foreground mt-1">{description}</p>
     </div>
   );

@@ -46,10 +46,10 @@ export function ImageUpload({
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium text-[#171717]">{label}</Label>
+      <Label className="text-sm font-medium text-foreground">{label}</Label>
 
       {currentUrl ? (
-        <div className="relative h-32 w-full max-w-xs rounded-md overflow-hidden border border-[#ebebeb] bg-[#fafafa]">
+        <div className="relative h-32 w-full max-w-xs rounded-md overflow-hidden border border-border bg-surface-low">
           <img
             src={getFullImageUrl(currentUrl)}
             alt=""
@@ -58,13 +58,13 @@ export function ImageUpload({
           <button
             type="button"
             onClick={handleClear}
-            className="absolute top-1 right-1 bg-white/80 rounded-full p-1 hover:bg-white transition-colors"
+            className="absolute top-1 right-1 rounded-full bg-surface-lowest p-1.5" aria-label="Remove image"
           >
             <X className="h-3 w-3" />
           </button>
         </div>
       ) : (
-        <div className="h-32 w-full max-w-xs rounded-md border border-dashed border-[#ebebeb] bg-[#fafafa]/30 flex items-center justify-center text-[#888888]">
+        <div className="h-32 w-full max-w-xs rounded-lg border border-dashed border-input flex items-center justify-center text-muted-foreground">
           <ImageIcon className="h-8 w-8 opacity-40" />
         </div>
       )}
@@ -75,7 +75,7 @@ export function ImageUpload({
           variant="outline"
           size="sm"
           onClick={() => openPicker("upload")}
-          className="rounded-full border-[#ebebeb] text-[#171717]"
+          className="rounded-full border-border text-foreground"
         >
           <Upload className="h-4 w-4 mr-1" />
           {currentUrl ? "Change" : "Upload"}
@@ -85,7 +85,7 @@ export function ImageUpload({
           variant="outline"
           size="sm"
           onClick={() => openPicker("library")}
-          className="rounded-full border-[#ebebeb] text-[#171717]"
+          className="rounded-full border-border text-foreground"
         >
           <GalleryThumbnails className="h-4 w-4 mr-1" />
           Browse Library

@@ -200,7 +200,7 @@ export function BlockMenu({ editor, anchorElement, isOpen, onClose }: BlockMenuP
         refs.setFloating(node);
       }}
       style={floatingStyles}
-      className="z-[100] rounded-lg border bg-popover shadow-lg min-w-[180px] overflow-hidden"
+      className="z-[100] rounded-lg bg-popover shadow-2 min-w-[180px] overflow-hidden"
     >
       {showTransforms ? (
         <div className="py-1">

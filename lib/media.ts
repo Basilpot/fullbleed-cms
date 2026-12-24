@@ -1,3 +1,4 @@
+import { compressImage } from "@/lib/compress-image";
 import { apiFetch } from "./api";
 
 export type MediaItem = {
@@ -93,7 +94,7 @@ export async function createMediaFromUrl(data: {
 
 export async function uploadMedia(file: File): Promise<UploadMediaResult> {
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", await compressImage(file));
   // The route wraps its payload in `data`; unwrap so callers get the fields directly.
   const { data } = await apiFetch<{ data: UploadMediaResult }>(`${MEDIA_BASE}/upload`, {
     method: "POST",
@@ -106,7 +107,7 @@ export async function uploadMedia(file: File): Promise<UploadMediaResult> {
 export async function uploadMultipleMedia(files: File[]): Promise<UploadMediaResult[]> {
   const formData = new FormData();
   for (const file of files) {
-    formData.append("images", file);
+    formData.append("images", await compressImage(file));
   }
   const res = await apiFetch<{ result: UploadMediaResult[] }>(`${MEDIA_BASE}/upload/multiple`, {
     method: "POST",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { readJson } from "@/lib/read-json";
 import { useSearchParams } from "next/navigation";
 import { DataTable, type TPagination } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/page-header";
@@ -89,7 +90,7 @@ export default function InfoPageCategories() {
         },
       );
       if (!res.ok) throw new Error();
-      const data = await res.json();
+      const data = await readJson(res);
       setCategories(data?.data?.categories ?? []);
       setPagination(data?.data?.pagination ?? undefined);
     } catch {
@@ -135,7 +136,7 @@ export default function InfoPageCategories() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data?.message || "Failed to save");
 
       toast.success(editingId ? "Category updated!" : "Category created!");
@@ -164,7 +165,7 @@ export default function InfoPageCategories() {
           cache: "no-store",
         },
       );
-      const data = await res.json();
+      const data = await readJson(res);
       if (res.ok) {
         toast.success(data?.message || "Category deleted");
         setCategories((prev) => prev.filter((c) => c.id !== cat.id));

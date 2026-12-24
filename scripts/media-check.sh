@@ -25,6 +25,10 @@ MID=$(echo "$UP" | sed -n 's/.*"mediaId":"\([^"]*\)".*/\1/p')
 # 3. read the file back
 curl -sf -o /dev/null "$BASE$URL" || { echo "FAIL: file read"; exit 1; }
 
+# 3b. an unchanged file is not sent twice
+ETAG=$(curl -s -D - -o /dev/null "$BASE$URL" | tr -d '\r' | sed -n 's/^[Ee][Tt][Aa][Gg]: //p')
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "If-None-Match: $ETAG" "$BASE$URL")" = "304" ] || { echo "FAIL: revalidation"; exit 1; }
+
 # 4. list shows it
 curl -s -b "$COOKIE" "$BASE/api/media-library?search=pixel" | grep -q '"total":1' || { echo "FAIL: list/search"; exit 1; }
 

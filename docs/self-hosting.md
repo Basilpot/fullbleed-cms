@@ -97,7 +97,8 @@ curl https://cms.example.com/api/health
 ## 6. First signup → platform admin
 
 Sign up at `/signup` using the email in `PLATFORM_ADMIN_EMAIL`. That account is
-auto-promoted to platform admin and can manage all users at `/admin`.
+auto-promoted to platform admin and can manage all users at `/admin`. This works only
+while no platform admin exists; appoint further admins from `/admin`.
 
 ## 7. Local development
 

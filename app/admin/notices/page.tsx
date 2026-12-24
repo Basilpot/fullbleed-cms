@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +34,7 @@ export default function AdminNoticesPage() {
 
   const load = useCallback(async () => {
     const response = await fetch("/api/admin/notices");
-    const payload = await response.json();
+    const payload = await readJson(response);
     if (!response.ok) throw new Error(payload?.error || "Failed to load notices");
     setNotices(payload.data.notices);
     setLoading(false);
@@ -42,7 +43,7 @@ export default function AdminNoticesPage() {
   useEffect(() => {
     fetch("/api/admin/notices")
       .then(async (response) => {
-        const payload = await response.json();
+        const payload = await readJson(response);
         if (!response.ok) throw new Error(payload?.error || "Failed to load notices");
         setNotices(payload.data.notices);
       })
@@ -57,7 +58,7 @@ export default function AdminNoticesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...form, startsAt: form.startsAt || null, endsAt: form.endsAt || null }),
     });
-    const payload = await response.json();
+    const payload = await readJson(response);
     if (!response.ok) return toast.error(payload?.error || "Failed to save notice");
     toast.success(editingId ? "Notice updated" : "Notice created");
     setEditingId(null);
@@ -90,11 +91,11 @@ export default function AdminNoticesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Notices</h1>
+        <h1 className="text-[28px] leading-9 font-normal">Notices</h1>
         <p className="text-sm text-muted-foreground">Publish scheduled banners across website.</p>
       </div>
 
-      <form onSubmit={save} className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+      <form onSubmit={save} className="grid gap-4 rounded-lg bg-card p-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="title">Title</Label>
           <Input id="title" required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
@@ -137,7 +138,7 @@ export default function AdminNoticesPage() {
         </div>
       </form>
 
-      <div className="rounded-xl border">
+      <div className="overflow-hidden rounded-lg bg-card">
         {loading ? <p className="p-4 text-sm text-muted-foreground">Loading…</p> : notices.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No notices.</p> : (
           <ul className="divide-y">
             {notices.map((notice) => (

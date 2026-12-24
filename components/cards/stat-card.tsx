@@ -1,39 +1,25 @@
-import {
-  Card,
-  CardHeader,
-  CardDescription,
-  CardTitle,
-  CardAction,
-  CardFooter,
-} from "../ui/card";
+import type { LucideIcon } from "lucide-react";
 
 type CardProps = {
-  title?: string;
+  title: string;
   value: string | number | undefined;
-  icon: any;
+  icon: LucideIcon;
   description?: string;
 };
 
-export const StatCard = ({
-  title,
-  value,
-  icon: Icon,
-  description,
-}: CardProps) => {
+export function StatCard({ title, value, icon: Icon, description }: CardProps) {
   return (
-    <Card className="@container/card">
-      <CardHeader>
-        <CardDescription>{title ?? ""}</CardDescription>
-        <CardTitle className="text-xl font-semibold tabular-nums">
-          {value}
-        </CardTitle>
-        <CardAction>
-            <Icon />
-        </CardAction>
-      </CardHeader>
-      <CardFooter className="flex-col items-start gap-1 text-xs">
-        <div className="text-muted-foreground">{description ?? ""}</div>
-      </CardFooter>
-    </Card>
+    <div className="flex h-full flex-col gap-4 rounded-xl bg-card p-4 group-hover/stat:shadow-1">
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+        <span className="text-sm font-medium">{title}</span>
+      </div>
+      <div>
+        <div className="text-4xl leading-11 tabular-nums">{value ?? "–"}</div>
+        {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+      </div>
+    </div>
   );
-};
+}

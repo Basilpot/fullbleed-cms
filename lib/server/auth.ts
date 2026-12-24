@@ -2,6 +2,11 @@ import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
 const SESSION_DAYS = 30;
+export const MIN_PASSWORD_LENGTH = 12;
+
+// Checked when an email has no account, so a login attempt costs the same either
+// way and response time doesn't reveal which emails exist.
+export const UNKNOWN_USER_HASH = `pbkdf2$${btoa("fullbleed-nobody")}$${"0".repeat(64)}`;
 
 export type Session = { id: string; email: string; name: string; is_platform_admin: number; workspace_id: string; workspace_name: string; workspace_slug: string; role: "owner" | "editor" };
 
@@ -13,7 +18,7 @@ export async function sha256(value: string) {
   return hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 }
 
-async function passwordKey(password: string, salt: Uint8Array) {
+async function passwordKey(password: string, salt: Uint8Array<ArrayBuffer>) {
   const base = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
   return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100_000 }, base, 256);
 }
@@ -37,8 +42,11 @@ export async function verifyPassword(password: string, stored: string) {
 export async function createSession(userId: string) {
   const token = `kb_sess_${crypto.randomUUID().replaceAll("-", "")}`;
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000).toISOString();
-  await env.DB.prepare("INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, ?)")
-    .bind(crypto.randomUUID(), userId, await sha256(token), expiresAt).run();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND datetime(expires_at) <= CURRENT_TIMESTAMP").bind(userId),
+    env.DB.prepare("INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), userId, await sha256(token), expiresAt),
+  ]);
   return { token, expiresAt };
 }
 

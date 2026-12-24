@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function ApiAccessPage() {
   async function create() {
     const response = await fetch("/api/keys", { method: "POST" });
     if (!response.ok) return toast.error("Could not create API key");
-    const { data } = (await response.json()) as { data: { id: string; prefix: string; created_at: string; revoked_at: string | null; key: string } };
+    const { data } = (await readJson(response)) as { data: { id: string; prefix: string; created_at: string; revoked_at: string | null; key: string } };
     setCreated(data.key);
     setKeys((current) => [{ id: data.id, prefix: data.prefix, created_at: data.created_at, revoked_at: null }, ...current]);
     toast.success("API key created");
@@ -54,8 +55,9 @@ export default function ApiAccessPage() {
 
   useEffect(() => {
     fetch("/api/keys").then(async (response) => {
-      if (!response.ok) throw new Error("API key list not connected");
-      return response.json();
+      if (response.status === 403) throw new Error("Only workspace owners can manage API keys.");
+      if (!response.ok) throw new Error("Could not load API keys.");
+      return readJson(response);
     }).then((payload) => setKeys(((payload as { data?: ApiKey[] }).data) ?? [])).catch((reason) => setError(reason.message));
   }, []);
 
@@ -63,13 +65,13 @@ export default function ApiAccessPage() {
     <PageHeader title="API Access" description="Publishable API keys for client websites." />
     <div className="flex justify-between gap-3">
       <p className="max-w-xl text-sm text-muted-foreground">Keys authenticate your site&apos;s calls to the public content API. Send them as <code className="rounded bg-muted px-1 py-0.5 text-xs">Authorization: Bearer kb_pub_…</code> from your site.</p>
-      <Button onClick={create}>Create API key</Button>
+      <Button onClick={create} disabled={!!error}>Create API key</Button>
     </div>
-    <div className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden="true" />
+    <div className="flex gap-3 rounded-md bg-tertiary-container p-4 text-on-tertiary-container">
+      <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
       <div className="space-y-1 text-sm">
-        <p className="font-medium text-amber-900">Treat API keys like passwords</p>
-        <p className="text-muted-foreground">
+        <p className="font-medium">Treat API keys like passwords</p>
+        <p>
           Anyone holding a key can read this workspace&apos;s published content. Revoking is permanent and there is no undo, so rotate keys you suspect are
           exposed. Prefer proxying requests through your own server rather than shipping the key
           in browser code.
@@ -77,23 +79,23 @@ export default function ApiAccessPage() {
       </div>
     </div>
     {created && (
-      <Card className="border-emerald-600/40">
-        <CardContent className="space-y-2 p-6">
+      <Card className="bg-primary-container text-on-primary-container">
+        <CardContent className="space-y-2">
           <p className="text-sm font-medium">Key created — copy it now, it won&apos;t be shown again.</p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">{created}</code>
+            <code className="flex-1 truncate rounded-sm bg-surface-lowest px-3 py-2 text-xs text-foreground">{created}</code>
             <Button variant="secondary" size="sm" onClick={() => { navigator.clipboard.writeText(created); toast.success("Copied"); }}>Copy</Button>
           </div>
         </CardContent>
       </Card>
     )}
     <Card>
-      <CardContent className="p-0">
-        {error ? <p className="p-6 text-sm text-muted-foreground">{error}</p>
-        : keys.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No API keys yet.</p>
+      <CardContent className="-my-4 p-0">
+        {error ? <p className="p-4 text-sm text-muted-foreground">{error}</p>
+        : keys.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No API keys yet.</p>
         : <div className="divide-y">
           {keys.map((key) => (
-            <div className="flex flex-wrap items-center justify-between gap-3 p-6" key={key.id}>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4" key={key.id}>
               <div>
                 <p className="font-mono text-sm">{key.prefix}…</p>
                 <p className="text-sm text-muted-foreground">Created {new Date(key.created_at).toLocaleDateString()}{key.revoked_at ? ` · Revoked ${new Date(key.revoked_at).toLocaleDateString()}` : ""}</p>

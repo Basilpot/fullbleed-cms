@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export default function AdminUsersPage() {
     const params = new URLSearchParams();
     if (q?.trim()) params.set("q", q.trim());
     const res = await fetch(`/api/admin/users?${params}`, { credentials: "include" });
-    const payload = await res.json();
+    const payload = await readJson(res);
     if (!res.ok) {
       toast.error(payload?.error || "Failed to load users");
       setLoading(false);
@@ -41,7 +42,7 @@ export default function AdminUsersPage() {
   useEffect(() => {
     fetch(`/api/admin/users`, { credentials: "include" })
       .then(async (res) => {
-        const payload = await res.json();
+        const payload = await readJson(res);
         if (!res.ok) throw new Error(payload?.error || "Failed to load users");
         setUsers(payload?.data?.users ?? []);
       })
@@ -56,7 +57,7 @@ export default function AdminUsersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isPlatformAdmin: checked }),
     });
-    const payload = await res.json();
+    const payload = await readJson(res);
     if (!res.ok) {
       toast.error(payload?.error || "Failed to update role");
       return;
@@ -72,7 +73,7 @@ export default function AdminUsersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ suspended: checked }),
     });
-    const payload = await res.json();
+    const payload = await readJson(res);
     if (!res.ok) {
       toast.error(payload?.error || "Failed to update status");
       return;
@@ -85,7 +86,7 @@ export default function AdminUsersPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Users</h1>
+          <h1 className="text-[28px] leading-9 font-normal">Users</h1>
           <p className="text-sm text-muted-foreground">Manage access and moderation of all registered accounts.</p>
         </div>
         <form
@@ -102,7 +103,7 @@ export default function AdminUsersPage() {
         </form>
       </div>
 
-      <div className="rounded-xl border">
+      <div className="overflow-hidden rounded-lg bg-card">
         {loading ? (
           <div className="p-4 text-sm text-muted-foreground">Loading…</div>
         ) : users.length === 0 ? (

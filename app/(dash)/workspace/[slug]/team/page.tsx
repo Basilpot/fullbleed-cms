@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -183,7 +184,7 @@ export default function Team() {
         credentials: "include",
       });
       if (!res.ok) throw new Error();
-      const json = await res.json();
+      const json = await readJson(res);
       setTeam(json?.data ?? []);
     } catch {
       toast.error("Failed to load team");
@@ -212,7 +213,7 @@ export default function Team() {
       body: JSON.stringify({ ids: next.map((member) => member.id) }),
     });
     if (!res.ok) {
-      const json = await res.json().catch(() => null);
+      const json = await readJson(res).catch(() => null);
       toast.error(json?.message || "Couldn't save the new order");
       setTeam(previous);
       if (res.status === 409) fetchTeam();
@@ -247,7 +248,7 @@ export default function Team() {
       credentials: "include",
       body: JSON.stringify({ ...data, image: image ?? "" }),
     });
-    const json = await res.json().catch(() => null);
+    const json = await readJson(res).catch(() => null);
     if (!res.ok) {
       toast.error(json?.message || "Something went wrong");
       return;
@@ -286,7 +287,7 @@ export default function Team() {
         </PageHeader>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      <div className="overflow-hidden rounded-lg border bg-surface-lowest">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}

@@ -39,7 +39,7 @@ const NAV_ITEMS = [
   { title: "Tags", url: "tags", icon: LucideTag },
   { title: "Redirects", url: "redirects", icon: LucideRedo2 },
   { title: "Members", url: "members", icon: LucideUsers },
-  { title: "API Access", url: "api-access", icon: LucideKeyRound },
+  { title: "API Access", url: "api-access", icon: LucideKeyRound, ownerOnly: true },
 ]
 
 const SECONDARY_NAV: {
@@ -61,12 +61,14 @@ export function AppSidebar({
   user?: { name: string; email: string }
 }) {
   const base = `/workspace/${workspaceSlug}`
-  const navItems = NAV_ITEMS.map((item) => ({ ...item, url: `${base}/${item.url}` }))
   const current = workspaces.find((workspace) => workspace.slug === workspaceSlug) ?? {
     slug: workspaceSlug,
     name: workspaceName?.trim() || workspaceSlug,
     role: "editor" as const,
   }
+  const navItems = NAV_ITEMS
+    .filter((item) => !("ownerOnly" in item) || current.role === "owner")
+    .map(({ title, url, icon }) => ({ title, url: `${base}/${url}`, icon }))
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>

@@ -21,7 +21,8 @@ your framework's ISR, or your own CDN rules.
 
 ## 1. Create an API key
 
-1. In the dashboard open **API Access** (`/workspace/{slug}/api-access`).
+1. As a workspace **owner**, open **API Access** (`/workspace/{slug}/api-access`). Editors
+   cannot see, create or revoke keys.
 2. Click **Create API key**. A key is generated and shown once:
    ```
    kb_pub_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -133,7 +134,8 @@ Each returns a paginated list, newest published first. Posts support filters.
 { "data": [ { "id": "…", "name": "…", "slug": "…" } ] }
 ```
 
-Authors additionally include `description` (bio) and `image_media_id`.
+Authors additionally include `description` (bio) and `image` (absolute URL, or `null`).
+`image_media_id` is still returned but is always `null`; use `image`.
 
 ### Team
 

@@ -86,12 +86,12 @@ function ImageNodeView({ node, updateAttributes, selected, deleteNode }: NodeVie
                 onChange={(e) => setAltText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Describe the image..."
-                className="flex-1 h-8 px-2 text-sm rounded-md border bg-background"
+                className="flex-1 h-8 px-2 text-sm rounded-sm border border-input bg-surface-lowest"
                 autoFocus
               />
               <button
                 type="button"
-                className="h-8 px-2 text-sm rounded-md border bg-background hover:bg-muted"
+                className="h-8 px-2 text-sm rounded-sm border border-input bg-surface-lowest hover:bg-muted"
                 onClick={() => {
                   setAltText(node.attrs.alt || "");
                   setIsEditingAlt(false);

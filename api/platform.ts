@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { sessionFor } from "@/lib/server/auth";
+import { sessionToken } from "./workspace";
 import type { ApiEnv } from "./app";
 
 export const platformAdmin = new Hono<ApiEnv>();
@@ -17,7 +18,7 @@ type NoticeInput = {
 };
 
 async function requirePlatformAdmin(c: Context<ApiEnv>) {
-  const token = c.req.header("cookie")?.match(/(?:^|;\s*)fullbleed_session=([^;]+)/)?.[1];
+  const token = sessionToken(c);
   if (!token) return null;
   const session = await sessionFor(token);
   if (!session?.is_platform_admin) return null;
@@ -35,10 +36,11 @@ function noticeValues(body: NoticeInput | null) {
   if (!title || !message) return { error: "Title and message are required" } as const;
   if (!["info", "warning", "error"].includes(variant)) return { error: "Invalid notice variant" } as const;
   if ((linkUrl && !linkLabel) || (!linkUrl && linkLabel)) return { error: "Link URL and label must be provided together" } as const;
+  if (linkUrl && !URL.canParse(linkUrl, "https://local")) return { error: "Invalid link URL" } as const;
   if (linkUrl && !["http:", "https:"].includes(new URL(linkUrl, "https://local").protocol)) return { error: "Invalid link URL" } as const;
   if (startsAt && Number.isNaN(Date.parse(startsAt))) return { error: "Invalid start date" } as const;
   if (endsAt && Number.isNaN(Date.parse(endsAt))) return { error: "Invalid end date" } as const;
-  if (startsAt && endsAt && startsAt >= endsAt) return { error: "End date must be after start date" } as const;
+  if (startsAt && endsAt && Date.parse(startsAt) >= Date.parse(endsAt)) return { error: "End date must be after start date" } as const;
   return { title, message, variant, linkUrl, linkLabel, startsAt, endsAt, active: body?.active !== false } as const;
 }
 
@@ -99,12 +101,11 @@ platformAdmin.get("/users", async (c) => {
   const userIds = rows.map((row) => row.id);
   let memberships: { user_id: string; role: string; workspace_name: string; workspace_slug: string }[] = [];
   if (userIds.length) {
-    const placeholders = userIds.map(() => "?").join(", ");
     ({ results: memberships } = await c.env.DB.prepare(
       `SELECT memberships.user_id, memberships.role, workspaces.name AS workspace_name, workspaces.slug AS workspace_slug
        FROM memberships JOIN workspaces ON workspaces.id = memberships.workspace_id
-       WHERE memberships.user_id IN (${placeholders}) ORDER BY memberships.created_at`,
-    ).bind(...userIds).all<{ user_id: string; role: string; workspace_name: string; workspace_slug: string }>());
+       WHERE memberships.user_id IN (SELECT value FROM json_each(?)) ORDER BY memberships.created_at`,
+    ).bind(JSON.stringify(userIds)).all<{ user_id: string; role: string; workspace_name: string; workspace_slug: string }>());
   }
 
   return c.json({

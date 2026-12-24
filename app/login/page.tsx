@@ -1,4 +1,5 @@
-import { Toaster } from "sonner";
+import { Suspense } from "react";
+import { Toaster } from "@/components/ui/sonner";
 import Link from "next/link";
 import { PaperArt } from "@/components/paper-art";
 import { LoginForm } from "./login-form";
@@ -12,7 +13,8 @@ export default function LoginPage() {
             <img src="/fullbleed-logo.svg" alt="Fullbleed" className="h-8 w-auto" />
           </Link>
           <div className="flex flex-1 items-center justify-center">
-            <LoginForm />
+            {/* useSearchParams needs a Suspense boundary, or the production render fails. */}
+            <Suspense><LoginForm /></Suspense>
           </div>
         </div>
         <div className="relative hidden lg:block">

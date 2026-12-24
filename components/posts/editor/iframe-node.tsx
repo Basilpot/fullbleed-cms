@@ -13,6 +13,17 @@ declare module "@tiptap/core" {
   }
 }
 
+// Only web pages can be embedded. A `javascript:` or `data:` src would run as the
+// member who opens the post, so it is dropped.
+function embedUrl(src: string | null | undefined) {
+  if (!src) return null;
+  try {
+    return ["http:", "https:"].includes(new URL(src, window.location.href).protocol) ? src : null;
+  } catch {
+    return null;
+  }
+}
+
 function IframeNodeView({ node, updateAttributes, deleteNode, selected }: NodeViewProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [height, setHeight] = useState(String(node.attrs.height || 315));
@@ -29,7 +40,7 @@ function IframeNodeView({ node, updateAttributes, deleteNode, selected }: NodeVi
     >
       <div className="relative rounded-lg overflow-hidden border bg-muted/30">
         <iframe
-          src={node.attrs.src}
+          src={embedUrl(node.attrs.src) ?? undefined}
           width="100%"
           height={Number(node.attrs.height) || 315}
           frameBorder="0"
@@ -74,7 +85,7 @@ function IframeNodeView({ node, updateAttributes, deleteNode, selected }: NodeVi
                   if (e.key === "Enter") handleSaveHeight();
                   if (e.key === "Escape") setIsEditing(false);
                 }}
-                className="flex-1 h-8 px-2 text-sm rounded-md border bg-background"
+                className="flex-1 h-8 px-2 text-sm rounded-sm border border-input bg-surface-lowest"
                 min={50}
                 max={2000}
                 autoFocus
@@ -119,7 +130,7 @@ export const IframeExtension = Node.create({
           const iframe = element.querySelector("iframe");
           if (!iframe) return false;
           return {
-            src: iframe.getAttribute("src") || null,
+            src: embedUrl(iframe.getAttribute("src")),
             height: iframe.getAttribute("height") ? Number(iframe.getAttribute("height")) : 315,
             title: iframe.getAttribute("title") || "Embedded content",
           };
@@ -133,7 +144,7 @@ export const IframeExtension = Node.create({
           const iframe = element.querySelector("iframe");
           if (!iframe) return false;
           return {
-            src: iframe.getAttribute("src") || null,
+            src: embedUrl(iframe.getAttribute("src")),
             height: iframe.getAttribute("height") ? Number(iframe.getAttribute("height")) : 315,
             title: iframe.getAttribute("title") || "Embedded content",
           };
@@ -145,7 +156,7 @@ export const IframeExtension = Node.create({
         getAttrs: (element) => {
           if (!(element instanceof HTMLIFrameElement)) return false;
           return {
-            src: element.getAttribute("src") || null,
+            src: embedUrl(element.getAttribute("src")),
             height: element.getAttribute("height") ? Number(element.getAttribute("height")) : 315,
             title: element.getAttribute("title") || "Embedded content",
           };
@@ -162,7 +173,7 @@ export const IframeExtension = Node.create({
       [
         "iframe",
         mergeAttributes({
-          src,
+          src: embedUrl(src),
           width: "100%",
           height: String(height || 315),
           frameborder: "0",
@@ -185,7 +196,7 @@ export const IframeExtension = Node.create({
         ({ commands }) => {
           return commands.insertContent({
             type: this.name,
-            attrs: { src: options.src, height: options.height, title: options.title },
+            attrs: { src: embedUrl(options.src), height: options.height, title: options.title },
           });
         },
     };

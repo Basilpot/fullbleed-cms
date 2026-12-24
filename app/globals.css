@@ -5,7 +5,6 @@
 
 @theme inline {
     --font-sans: var(--font-sans);
-    --font-heading: var(--font-heading);
     --font-mono: var(--font-mono);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -39,70 +38,153 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+    --color-surface-lowest: var(--md-surface-container-lowest);
+    --color-surface-low: var(--md-surface-container-low);
+    --color-surface-mid: var(--md-surface-container);
+    --color-surface-high: var(--md-surface-container-high);
+    --color-surface-highest: var(--md-surface-container-highest);
+    --color-primary-container: var(--md-primary-container);
+    --color-on-primary-container: var(--md-on-primary-container);
+    --color-tertiary-container: var(--md-tertiary-container);
+    --color-on-tertiary-container: var(--md-on-tertiary-container);
+    --color-error-container: var(--md-error-container);
+    --color-on-error-container: var(--md-on-error-container);
+    --color-inverse-surface: var(--md-inverse-surface);
+    --color-inverse-on-surface: var(--md-inverse-on-surface);
+    --color-inverse-primary: var(--md-inverse-primary);
+    --color-scrim: rgb(0 0 0 / 0.32);
+
+    /* M3 corner scale: 4 8 12 16 20 28 32 48. */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 28px;
+    --radius-3xl: 32px;
+    --radius-4xl: 48px;
+
+    /* M3 elevation levels 1-3. */
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+    --shadow-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+
+    /* M3 Expressive motion: a slight overshoot for shape and position. */
+    --ease-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+    --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
+/* M3 colour roles: tonal-spot scheme generated from the seed #3a5a40 with
+   @material/material-color-utilities. To rebrand, regenerate this block. */
 :root {
+  --md-primary: #326941;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #b4f1bd;
+  --md-on-primary-container: #18512b;
+  --md-secondary: #506352;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #d3e8d2;
+  --md-on-secondary-container: #394b3b;
+  --md-tertiary: #3a656e;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #bdeaf5;
+  --md-on-tertiary-container: #204d55;
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #93000a;
+  --md-surface: #f6fbf3;
+  --md-on-surface: #181d18;
+  --md-on-surface-variant: #414941;
+  --md-surface-dim: #d7dbd4;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f1f5ed;
+  --md-surface-container: #ebefe7;
+  --md-surface-container-high: #e5eae2;
+  --md-surface-container-highest: #dfe4dc;
+  --md-outline: #717970;
+  --md-outline-variant: #c1c9be;
+  --md-inverse-surface: #2d322c;
+  --md-inverse-on-surface: #eef2ea;
+  --md-inverse-primary: #99d4a3;
+
+  /* shadcn token names, mapped onto the roles above. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
-  --background: #ffffff;
-  --foreground: #000000;
-  --card: #ffffff;
-  --card-foreground: #000000;
-  --popover: #ffffff;
-  --popover-foreground: #000000;
-  --primary: #000000;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f4;
-  --secondary-foreground: #000000;
-  --muted: #f4f4f4;
-  --muted-foreground: #6b7280;
-  --accent: #f4f4f4;
-  --accent-foreground: #000000;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e5e5e5;
-  --input: #d4d4d4;
-  --ring: #000000;
-  --chart-1: #111111;
-  --chart-2: #333333;
-  --chart-3: #737373;
-  --chart-4: #a3a3a3;
-  --chart-5: #d4d4d4;
-  --radius: 0.5rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #000000;
-  --sidebar-primary: #000000;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f4f4;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #000000;
+  --background: var(--md-surface);
+  --foreground: var(--md-on-surface);
+  --card: var(--md-surface-container-low);
+  --card-foreground: var(--md-on-surface);
+  --popover: var(--md-surface-container-low);
+  --popover-foreground: var(--md-on-surface);
+  --primary: var(--md-primary);
+  --primary-foreground: var(--md-on-primary);
+  --secondary: var(--md-secondary-container);
+  --secondary-foreground: var(--md-on-secondary-container);
+  --muted: var(--md-surface-container);
+  --muted-foreground: var(--md-on-surface-variant);
+  --accent: var(--md-surface-container-highest);
+  --accent-foreground: var(--md-on-surface);
+  --destructive: var(--md-error);
+  --destructive-foreground: var(--md-on-error);
+  --border: var(--md-outline-variant);
+  --input: var(--md-outline);
+  --ring: var(--md-secondary);
+  --chart-1: var(--md-primary);
+  --chart-2: var(--md-tertiary);
+  --chart-3: var(--md-secondary);
+  --chart-4: var(--md-primary-container);
+  --chart-5: var(--md-tertiary-container);
+  --sidebar: var(--md-surface-container);
+  --sidebar-foreground: var(--md-on-surface-variant);
+  --sidebar-primary: var(--md-primary);
+  --sidebar-primary-foreground: var(--md-on-primary);
+  --sidebar-accent: var(--md-secondary-container);
+  --sidebar-accent-foreground: var(--md-on-secondary-container);
+  --sidebar-border: var(--md-outline-variant);
+  --sidebar-ring: var(--md-secondary);
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
-    }
-    body {
-        @apply bg-background text-foreground font-sans;
+        @apply border-border outline-ring;
     }
     html {
         @apply font-sans;
     }
+    body {
+        @apply bg-background text-foreground font-sans;
+    }
     h1,
     h2,
     h3 {
-        @apply font-heading;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        font-weight: 500;
     }
+}
+
+/* M3 state layer: the content colour laid over the component at 8% on hover and
+   10% on focus and press. The element must be positioned. */
+@utility state-layer {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms;
+  }
+  &:hover::before { opacity: 0.08; }
+  &:focus-visible::before,
+  &:active::before { opacity: 0.1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ProseMirror / TipTap editor styles */
@@ -190,7 +272,7 @@
 
 .ProseMirror pre {
   background: var(--muted);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -200,7 +282,7 @@
 
 .ProseMirror code {
   background: var(--muted);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   padding: 0.15em 0.3em;
   font-family: var(--font-mono);
   font-size: 0.875em;
@@ -227,7 +309,7 @@
 .ProseMirror img {
   max-width: 100%;
   height: auto;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   margin: 1em auto;
   display: block;
 }
@@ -300,7 +382,7 @@
 .ProseMirror .drop-cursor {
   position: absolute;
   width: 2px;
-  background: #3b82f6;
+  background: var(--primary);
   animation: drop-fade 1.5s ease-out forwards;
 }
 
@@ -323,7 +405,7 @@
 /* Code block styling */
 .tiptap-code-block {
   background: var(--muted);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -350,8 +432,8 @@
     font-size: 0.9375rem;
     line-height: 1.7;
   }
-  .markdown-body h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 1rem; }
-  .markdown-body h2 { font-size: 1.375rem; font-weight: 650; letter-spacing: -0.01em; margin: 2.5rem 0 0.75rem; }
+  .markdown-body h1 { font-size: 2rem; line-height: 2.5rem; font-weight: 400; margin: 0 0 1rem; }
+  .markdown-body h2 { font-size: 1.375rem; font-weight: 500; margin: 2.5rem 0 0.75rem; }
   .markdown-body h3 { font-size: 1.125rem; font-weight: 600; margin: 2rem 0 0.5rem; }
   .markdown-body p { margin: 0.75rem 0; }
   .markdown-body a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
@@ -359,14 +441,14 @@
   .markdown-body ul { list-style-type: disc; }
   .markdown-body ol { list-style-type: decimal; }
   .markdown-body li { margin: 0.3rem 0; }
-  .markdown-body code { border-radius: 0.375rem; background: var(--muted); padding: 0.1rem 0.35rem; font-size: 0.85em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .markdown-body pre { border: 1px solid var(--border); border-radius: 0.5rem; background: var(--muted); padding: 1rem 1.1rem; overflow-x: auto; margin: 1rem 0; }
+  .markdown-body code { border-radius: var(--radius-sm); background: var(--muted); padding: 0.1rem 0.35rem; font-size: 0.85em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .markdown-body pre { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--muted); padding: 1rem 1.1rem; overflow-x: auto; margin: 1rem 0; }
   .markdown-body pre code { background: transparent; padding: 0; font-size: 0.8125rem; line-height: 1.6; }
   .markdown-body blockquote { border-left: 3px solid var(--border); padding-left: 1rem; margin: 1rem 0; color: var(--muted-foreground); }
   .markdown-body table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; display: block; overflow-x: auto; }
   .markdown-body th, .markdown-body td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
   .markdown-body th { background: var(--muted); font-weight: 600; }
   .markdown-body hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
-  .markdown-body img { max-width: 100%; border-radius: 0.5rem; }
+  .markdown-body img { max-width: 100%; border-radius: var(--radius-md); }
   .markdown-body strong { font-weight: 600; }
 }

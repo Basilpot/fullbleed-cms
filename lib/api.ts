@@ -1,3 +1,5 @@
+import { readJson } from "./read-json";
+
 export async function apiFetch<T = unknown>(
   path: string,
   options?: RequestInit,
@@ -5,23 +7,13 @@ export async function apiFetch<T = unknown>(
   const apiBase = "/api";
   const url = `${apiBase}${path.startsWith("/") ? path : `/${path}`}`;
 
-  const headers: Record<string, string> = {};
-
-  if (
-    options?.body instanceof FormData ||
-    options?.headers instanceof Headers ||
-    (options?.headers && "get" in options.headers)
-  ) {
-    // Let browser set Content-Type for FormData
-  } else if (options?.body) {
-    headers["Content-Type"] = "application/json";
+  // FormData needs the browser to set its own multipart Content-Type.
+  const headers = new Headers(options?.headers);
+  if (typeof options?.body === "string" && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(url, {
-    credentials: "include",
-    headers: { ...headers, ...(options?.headers as Record<string, string>) },
-    ...options,
-  });
+  const res = await fetch(url, { credentials: "include", ...options, headers });
 
   if (res.status === 401) {
     if (typeof window !== "undefined") {
@@ -31,9 +23,9 @@ export async function apiFetch<T = unknown>(
   }
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.message || "Something went wrong");
+    const body = await readJson(res).catch(() => null);
+    throw new Error(body?.message || body?.error || "Something went wrong");
   }
 
-  return res.json();
+  return readJson<T>(res);
 }

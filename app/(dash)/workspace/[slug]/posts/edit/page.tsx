@@ -1,5 +1,6 @@
 "use client";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { readJson } from "@/lib/read-json";
 import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { FileChartPie } from "lucide-react";
 import { useCallback, useEffect, useState, Suspense } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -48,6 +49,7 @@ const PostFormInner = () => {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { slug: workspace } = useParams<{ slug: string }>();
   const slug = searchParams.get("slug");
 
   const { register, handleSubmit, reset, getValues, setValue, control, watch } =
@@ -71,7 +73,8 @@ const PostFormInner = () => {
   useSlugAutoFill(control, setValue, "title", "slug");
 
   // ── Draft / auto-save ──────────────────────────────────────────────────────
-  const draftKey = slug ? `post-${slug}` : "post-new";
+  // Scoped to the workspace so one site's draft never opens in another's editor.
+  const draftKey = `${workspace}-post-${slug ?? "new"}`;
   const draft = useDraft(draftKey, { getValues: () => getValues(), onRestore: (data) => reset(data) });
 
   useEffect(() => {
@@ -86,7 +89,7 @@ const PostFormInner = () => {
       const res = await fetch(
         `/api/info-page/categories?limit=99`,
       );
-      const data = await res.json();
+      const data = await readJson(res);
       setCategories(data.data?.categories || []);
     } catch (error) {
       console.error("Failed to fetch categories:", error);
@@ -103,7 +106,7 @@ const PostFormInner = () => {
         );
         if (!res.ok) throw new Error("Failed to fetch post data");
 
-        const post = await res.json();
+        const post = await readJson(res);
 
         // Extract IDs from nested objects
         const categoryId = post.blogCategoryId || post.category?.id || "";
@@ -141,11 +144,11 @@ const PostFormInner = () => {
   // Authors to pick from, and whether this user may pick (owners only).
   useEffect(() => {
     fetch("/api/authors?limit=100")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((payload) => setAuthors(payload?.data ?? []))
       .catch(() => {});
     fetch("/api/admin/me")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((payload) => setIsOwner(payload?.data?.admin?.role === "owner"))
       .catch(() => {});
   }, []);
@@ -166,7 +169,7 @@ const PostFormInner = () => {
 
       const endpoint = slug
         ? `/api/blogs/update/${slug}`
-        : `/api/blogs/`;
+        : `/api/blogs`;
 
       const response = await fetch(endpoint, {
         method: slug ? "PATCH" : "POST",
@@ -185,7 +188,7 @@ const PostFormInner = () => {
         }),
       });
 
-      const result = await response.json();
+      const result = await readJson(response);
 
       if (!response.ok) {
         throw new Error(result?.message || "Failed to save post");
@@ -213,10 +216,10 @@ const PostFormInner = () => {
       <div>
         {/* Header and action buttons */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="font-bold text-xl">
+          <h2 className="text-[28px] leading-9 font-normal">
             {slug ? "Edit Post" : "Add New Post"}
           </h2>
-          <div className="btn-group flex gap-1 justify-center items-center">
+          <div className="btn-group flex gap-2 justify-center items-center">
             <Button
               size="icon"
               variant="secondary"
@@ -257,14 +260,14 @@ const PostFormInner = () => {
                   value={coverImage}
                   onChange={(v) => setCoverImage(v.url)}
                 />
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="metaTitle" className="font-bold text-sm">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="metaTitle">
                     Meta Title
                   </Label>
                   <Input {...register("metaTitle")} />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="metaDescription" className="font-bold text-sm">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="metaDescription">
                     Meta Description
                   </Label>
                   <Input {...register("metaDescription")} />
@@ -274,19 +277,19 @@ const PostFormInner = () => {
           </Sheet>
 
           {/* Title + Slug */}
-          <div className="grid grid-cols-2 gap-1 w-full my-4">
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="title" className="font-bold text-sm">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full my-4">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="title">
                 Title
               </Label>
               <Input {...register("title")} />
             </div>
 
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="slug" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="slug">
                 Slug/URL
               </Label>
-              <div className="flex gap-1 items-center">
+              <div className="flex gap-2 items-center">
                 <Input {...register("slug")} />
                 <Button
                   type="button"
@@ -301,10 +304,10 @@ const PostFormInner = () => {
           </div>
 
           {/* Category + Author + Status */}
-          <div className="grid grid-cols-3 gap-1 w-full my-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 w-full my-4">
             {/* Category Dropdown */}
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="category" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="category">
                 Category
               </Label>
               <Controller
@@ -334,8 +337,8 @@ const PostFormInner = () => {
             </div>
 
             {/* Author Dropdown (owners only) */}
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="author" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="author">
                 Author
               </Label>
               <Controller
@@ -371,8 +374,8 @@ const PostFormInner = () => {
             </div>
 
             {/* Status Dropdown */}
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="published" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="published">
                 Status
               </Label>
               <Controller
@@ -400,8 +403,8 @@ const PostFormInner = () => {
           </div>
 
           {/* Tags */}
-          <div className="flex flex-col gap-1 w-full my-4">
-            <Label htmlFor="tags" className="font-bold text-sm">
+          <div className="flex flex-col gap-2 w-full my-4">
+            <Label htmlFor="tags">
               Tags
             </Label>
             <Controller
@@ -415,7 +418,7 @@ const PostFormInner = () => {
 
           {/* Content Editor */}
           <div>
-            <Label htmlFor="content" className="font-bold text-sm">
+            <Label htmlFor="content">
               Content
             </Label>
             <TipTapField minHeight={400} name="content" control={control} />

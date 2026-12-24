@@ -3,6 +3,31 @@
 All notable changes to the dashboard are documented here.
 Format: `## YYYY-MM-DD` sections with `- bullet` entries.
 
+## 2026-12-24
+
+- **New look.** The dashboard, login, signup and admin follow Material 3 Expressive: a
+  green colour scheme built from the brand colour, Roboto Flex, rounder shapes, larger
+  controls. The menu highlights the right section while you edit a post or service.
+- **Login limit.** Five wrong passwords for an account block further tries from that
+  network for 15 minutes.
+- **Image uploads.** Images of any size are shrunk in the browser before upload: at most
+  2560px on the long side, saved as WebP. SVGs, GIFs and animations are kept as they are.
+- **Faster.** Post and service lists no longer download every article's full text, the
+  editor loads only where it is used, and saving tags takes one database round trip.
+- **Security.** A workspace could strip tags from another workspace's posts, and use its
+  categories; both are refused. Uploaded HTML and SVG files, tag descriptions and embeds
+  can no longer run scripts in the dashboard.
+- **Account.** Changing your email now needs your current password. New passwords must be
+  at least 12 characters, and changing yours signs out your other devices.
+- **API keys are owner-only.** Editors can no longer see, create or revoke them.
+- **Publish dates stay put.** Editing a published service no longer resets its publish date.
+- **Clearer errors.** Reusing a slug says so instead of failing with a server error.
+- **Public API.** Covers added by URL now come back as working links, and authors include
+  `image`.
+- **Drafts stay in their workspace.** An unsaved draft no longer appears in another
+  workspace's editor. Drafts left unsaved before this update are not restored.
+- **Dependencies updated**, clearing 145 of 146 known vulnerabilities.
+
 ## 2026-10-13
 
 - **Team order.** Each team member now has a position (the # column on the Team page).

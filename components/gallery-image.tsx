@@ -15,7 +15,7 @@ export function GalleryImage({ src, alt, className = "" }: GalleryImageProps) {
   return (
     <>
       {!loaded && (
-        <div className="absolute inset-0 bg-[#f5f5f5] animate-pulse" />
+        <div className="absolute inset-0 bg-surface-highest animate-pulse" />
       )}
       <img
         src={getFullImageUrl(src)}

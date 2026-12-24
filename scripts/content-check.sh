@@ -64,6 +64,9 @@ check "tag shows its post count" "$(as "$A_COOKIE" "$A_SLUG" "$BASE/api/tags?lim
 json "$A_COOKIE" "$A_SLUG" PATCH /api/blogs/update/live-post '{"title":"Live post","slug":"live-post","content":"<p>x</p>","published":true,"tags":"News"}' > /dev/null
 check "removing a tag detaches it" "$(as "$A_COOKIE" "$A_SLUG" "$BASE/api/blogs/live-post" | jq -r '.tags')" "News"
 
+check "lists leave out the body" "$(as "$A_COOKIE" "$A_SLUG" "$BASE/api/blogs" | jq -r '[.data.data[] | has("content")] | any')" "false"
+check "single post has its body" "$(as "$A_COOKIE" "$A_SLUG" "$BASE/api/blogs/live-post" | jq -r '.content')" "<p>x</p>"
+
 # 6. authors: only owners attach them (A is an editor in workspace B)
 json "$B_COOKIE" "$B_SLUG" POST /api/authors/create '{"name":"Ada Writer","username":"ada-writer","email":"ada@writers.test"}' > /dev/null
 json "$B_COOKIE" "$B_SLUG" POST /api/authors/create '{"name":"Bob Writer","username":"bob-writer","email":"bob@writers.test"}' > /dev/null

@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { safeNext } from "@/lib/safe-next";
+import { readJson } from "@/lib/read-json";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -26,7 +28,7 @@ export function LoginForm({
   const { register, handleSubmit } = useForm<FormValues>();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
+  const next = safeNext(searchParams.get("next"));
   const [isLoading, setIsLoading] = useState(false);
 
   async function onSubmit(data: FormValues) {
@@ -43,12 +45,11 @@ export function LoginForm({
         },
       );
 
-      const payload = await res.json().catch(() => ({}));
+      const payload = await readJson(res).catch(() => ({}));
 
       if (res.ok) {
         toast.success("Login successful");
-        sessionStorage.setItem("tab_session_active", "true");
-        router.push(next ?? "/dashboard");
+        router.push(next);
       } else {
         const msg = payload?.message || "Login failed";
         toast.error(msg);
@@ -68,7 +69,7 @@ export function LoginForm({
       className={cn("flex w-full max-w-sm flex-col gap-6", className)}
     >
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+        <h1 className="text-[32px] leading-10">Welcome back</h1>
         <p className="text-balance text-sm text-muted-foreground">
           Sign in to your Fullbleed workspace
         </p>

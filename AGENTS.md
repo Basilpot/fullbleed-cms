@@ -6,6 +6,7 @@ Multitenant CMS on Cloudflare Workers. vinext (Next.js 16 App Router, React 19) 
 pnpm dev              # vinext dev (localhost:3001, falls back if taken)
 pnpm build            # vinext build
 pnpm lint             # eslint (next/core-web-vitals + typescript); no-explicit-any is warn
+pnpm typecheck        # tsc --noEmit; must be clean
 pnpm deploy           # vinext-cloudflare deploy
 ```
 
@@ -16,7 +17,9 @@ Local D1: `pnpm exec wrangler d1 migrations apply fullbleed --local`. Note the C
 - **One worker serves everything.** There is no separate API server and no dev proxy. `api/app.ts` is a Hono app mounted at `/api`; `app/api/[[...path]]/route.ts` forwards every `/api/*` request into `api.fetch(request, env)`. Dev and prod run the same `api/app.ts`.
 - API route modules: `api/cms.ts`, `api/media.ts`, `api/memberships.ts` (members), `api/platform.ts` (platform admin), `api/workspace.ts` (`workspaceFor`), plus `lib/server/public-api.ts` for the public `/api/v1/*` storefront API.
 - **Auth**: PBKDF2 passwords + `fullbleed_session` cookie (`lib/server/auth.ts`). `sessionFor(token, slug?)` and `workspaceFor(c, slug?)` resolve the caller. One account per email; a person in several workspaces switches with the sidebar **workspace switcher** (`components/workspace-switcher.tsx`, list from `workspacesFor`). With no `slug` they fall back to the caller's default workspace: one they **own** first, then newest (`role = 'owner' DESC, created_at DESC, rowid DESC`). After login, `landingSessionFor` prefers the `fullbleed_workspace` cookie (last-opened slug, written by `components/remember-workspace.tsx`) if still a member. `workspaceFor` takes the slug from its argument, else `?workspace=`, else the same-origin `Referer` (`/workspace/<slug>/…`), so every dashboard fetch is scoped to the workspace page that made it without passing the slug by hand. Membership is still checked. This is how members of several workspaces manage each one.
-- **Roles**: `owner` (full CRUD + member management + post authors) and `editor` (content only; `saveBlog` ignores `authorId` from editors). Platform admins (`users.is_platform_admin`) manage all users from `/admin`; they are not staff accounts.
+- **Login limit**: `lib/server/login-limit.ts` counts attempts in `login_attempts` (5 per account + network, 50 per network, 15 minutes). A correct password clears the count.
+- **Image uploads** go through `uploadMedia` in `lib/media.ts`, which shrinks images in the browser first (`lib/compress-image.ts`). The API stores what it receives.
+- **Roles**: `owner` (full CRUD + member management + post authors + API keys) and `editor` (content only; `saveBlog` ignores `authorId` from editors). Platform admins (`users.is_platform_admin`) manage all users from `/admin`; they are not staff accounts.
 - No outbound email. Members are created by owners; there are no invites or inquiries. Never fire work off a floating promise in a worker; `await` it or wrap it in `ctx.waitUntil()`. In-flight promises are dropped once the response returns.
 - Caching: none server-side. Every `/api/*` response gets `Cache-Control: no-store` (middleware in `api/app.ts`; handlers that set their own, like media files, keep it). Edge cache and the vinext CDN adapter are off. API consumers own their caching.
 - Dates: SQLite `CURRENT_TIMESTAMP` yields `YYYY-MM-DD HH:MM:SS` while JS `toISOString()` yields `YYYY-MM-DDTHH:MM:SSZ`. Compare with `datetime(col)` in SQL, or parse before comparing in JS — never raw string-compare the two formats.
@@ -42,4 +45,6 @@ scripts/members-check.sh          # add-member path: register -> owner creates m
 scripts/content-check.sh          # two-workspace user: Referer scoping -> dashboard counts -> post tags -> inquiries removed
 scripts/team-check.sh             # team profiles: CRUD -> validation -> workspace isolation -> public /api/v1/team -> position/reorder
 scripts/media-check.sh
+scripts/security-check.sh         # tenant isolation, upload headers, 4xx on bad input, password change signs out other sessions
+scripts/pages-check.sh            # every page renders; run against the build too, some render errors are production-only
 ```

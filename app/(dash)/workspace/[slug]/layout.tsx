@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/sidebar/site-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { redirect } from "next/navigation";
 import { LAST_WORKSPACE_COOKIE, landingSessionFor, sessionFor, workspacesFor } from "@/lib/server/auth";
 import { RememberWorkspace } from "@/components/remember-workspace";
@@ -22,10 +22,10 @@ const AdminDashboardLayout = async ({
   const token = cookieStore.get("fullbleed_session")?.value;
   // Scoped first so multi-workspace members can open a workspace that isn't their
   // newest; unscoped fallback resolves their real workspace instead of /login.
-  const session = (await sessionFor(token, slug)) ?? (await landingSessionFor(token, cookieStore.get(LAST_WORKSPACE_COOKIE)?.value));
+  const [scoped, workspaces] = await Promise.all([sessionFor(token, slug), workspacesFor(token)]);
+  const session = scoped ?? (await landingSessionFor(token, cookieStore.get(LAST_WORKSPACE_COOKIE)?.value));
   if (!session) redirect("/login");
   if (session.workspace_slug !== slug) redirect(`/workspace/${session.workspace_slug}/dashboard`);
-  const workspaces = await workspacesFor(token);
 
   return (
     <SidebarProvider
@@ -33,7 +33,7 @@ const AdminDashboardLayout = async ({
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
+          "--header-height": "calc(var(--spacing) * 16)",
         } as React.CSSProperties
       }
     >
@@ -45,8 +45,8 @@ const AdminDashboardLayout = async ({
       />
       <SidebarInset className="min-h-screen flex flex-col">
         <SiteHeader />
-        <div className="min-w-0 flex-1 p-4">{children}</div>
-        <div className="border-t border-border">
+        <div className="min-w-0 flex-1 px-4 pb-8 md:px-6">{children}</div>
+        <div>
           <div className="flex items-center justify-center px-4 py-3 text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} {session.workspace_name ?? FALLBACK_NAME}
           </div>

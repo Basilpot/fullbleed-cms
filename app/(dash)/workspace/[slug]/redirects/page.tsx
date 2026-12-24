@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { readJson } from "@/lib/read-json";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/ui/data-table";
@@ -78,7 +79,7 @@ export default function RedirectsManager() {
     setLoading(true);
     try {
       const res = await fetch(API_BASE);
-      const json = await res.json();
+      const json = await readJson(res);
       setRedirects(json.data ?? []);
     } finally {
       setLoading(false);
@@ -133,7 +134,7 @@ export default function RedirectsManager() {
           permanent: true,
         }),
       });
-      const json = await res.json();
+      const json = await readJson(res);
       if (!res.ok) throw new Error(json.message);
       toast.success(json.message);
       setDialogOpen(false);
@@ -150,7 +151,7 @@ export default function RedirectsManager() {
     const id = pendingDelete.id;
     try {
       const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
-      const json = await res.json();
+      const json = await readJson(res);
       if (!res.ok) throw new Error(json.message);
       toast.success(json.message);
       setRedirects((prev) => prev.filter((r) => r.id !== id));

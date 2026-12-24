@@ -3,7 +3,7 @@ import { Github } from "lucide-react";
 
 export function SiteNav() {
   return (
-    <header className="border-b">
+    <header className="bg-surface-mid">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
         <Link href="/" className="flex items-center">
           <img

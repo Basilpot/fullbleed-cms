@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
 import { useSearchParams } from "next/navigation";
@@ -31,7 +32,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { DataTable } from "@/components/ui/data-table";
-import { TPagination } from "@/app/(dash)/types/pagination";
+import type { TPagination } from "@/components/ui/data-table";
 import { getFullImageUrl } from "@/lib/getFullImageUrl";
 import { MediaPicker } from "@/components/media-picker";
 
@@ -88,7 +89,7 @@ export default function Authors() {
         credentials: "include",
       });
       if (!res.ok) throw new Error();
-      const json = await res.json();
+      const json = await readJson(res);
       setAuthors(json?.data ?? []);
       setPagination(json?.pagination);
     } catch {
@@ -124,7 +125,7 @@ export default function Authors() {
     setPreview(author.image ?? null);
 
     fetch(`/api/authors/${author.username}`, { credentials: "include" })
-      .then((res) => res.json())
+      .then((res) => readJson(res))
       .then((data) => {
         if (data?.bio) setValue("bio", data.bio);
         if (data?.image) setPreview(data.image);
@@ -158,7 +159,7 @@ export default function Authors() {
       body: JSON.stringify(payload),
     });
 
-    const resJson = await res.json().catch(() => null);
+    const resJson = await readJson(res).catch(() => null);
 
     if (res.ok) {
       toast.success(
@@ -201,11 +202,11 @@ export default function Authors() {
               width={40}
               height={40}
               alt={`${row.original.name}'s profile picture`}
-              className="rounded-sm object-cover size-12"
+              className="size-10 rounded-full object-cover"
               unoptimized
             />
           ) : (
-            <div className="h-10 w-10 rounded-sm border" />
+            <div className="size-10 rounded-full bg-surface-highest" />
           )}
           <button
             type="button"
@@ -222,7 +223,7 @@ export default function Authors() {
       header: "Status",
       cell: ({ row }) =>
         row.original.status ?? (
-          <Badge className="bg-green-700">Active</Badge>
+          <Badge className="bg-primary">Active</Badge>
         ),
     },
     {
@@ -352,7 +353,7 @@ export default function Authors() {
                   })}
                 />
                 {errors.password && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-sm text-destructive">
                     {errors.password.message}
                   </p>
                 )}
@@ -369,7 +370,7 @@ export default function Authors() {
             </div>
 
             {errors.email && (
-              <p className="text-sm text-red-500">{errors.email.message}</p>
+              <p className="text-sm text-destructive">{errors.email.message}</p>
             )}
           </form>
 

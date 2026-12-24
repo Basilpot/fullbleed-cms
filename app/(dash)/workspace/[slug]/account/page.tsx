@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Section, SettingsHeader, FormSkeleton } from "@/components/site-config-
 import { KeyRound, Loader2 } from "lucide-react";
 
 async function apiMessage(res: Response, fallback: string) {
-  const body = await res.json().catch(() => null);
+  const body = await readJson(res).catch(() => null);
   return body?.message ?? fallback;
 }
 
@@ -34,7 +35,7 @@ export default function AccountPage() {
 
   useEffect(() => {
     fetch("/api/admin/me", { credentials: "include", cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readJson(res) : null))
       .then((data) => {
         const admin = data?.data?.admin;
         if (!admin) return;
@@ -109,9 +110,9 @@ export default function AccountPage() {
             />
           </div>
         </div>
-        <div className="rounded-lg border bg-muted/40 p-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="rounded-md bg-surface-high p-3 flex items-center gap-2 text-xs text-muted-foreground">
           <KeyRound className="h-3.5 w-3.5 shrink-0" />
-          To change your password, enter your current password and a new one. Leave blank to keep it.
+          Changing your email or password needs your current password. New passwords are at least 12 characters and sign out your other devices.
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div className="space-y-1.5">

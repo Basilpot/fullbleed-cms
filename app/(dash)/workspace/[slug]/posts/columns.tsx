@@ -1,6 +1,8 @@
 "use client";
+import { ImageIcon } from "lucide-react";
 
 import { ColumnDef } from "@tanstack/react-table";
+import { readJson } from "@/lib/read-json";
 import {
   Copy,
   Edit,
@@ -72,7 +74,7 @@ const deletePost = async (id: string) => {
       cache: "no-store",
     },
   );
-  const data = await response.json();
+  const data = await readJson(response);
   if (response.ok) {
     toast.success("Post moved to trash");
   } else {
@@ -92,7 +94,7 @@ const permanentlyDeletePost = async (id: string) => {
     },
   );
 
-  const data = await res.json();
+  const data = await readJson(res);
   if (res.ok) {
     toast.success("Post permanently deleted");
   } else {
@@ -114,7 +116,7 @@ const restorePost = async (id: string) => {
     },
   );
 
-  const data = await response.json();
+  const data = await readJson(response);
 
   if (response.ok) {
     toast.success("Post restored");
@@ -143,13 +145,13 @@ export const postsColumns = (slug: string, onChanged: () => void): ColumnDef<Pos
         <Image
           height={100}
           width={100}
-          className="min-w-12 size-12 object-cover"
+          className="size-12 min-w-12 rounded-sm object-cover"
           src={getFullImageUrl(row.getValue("coverImage"))}
           alt={row.original.metaTitle}
         />
       ) : (
-        <div className="size-24 border flex flex-col items-center justify-center p-2 text-center">
-          No <br /> Image.{" "}
+        <div className="flex size-12 items-center justify-center rounded-sm bg-surface-highest text-muted-foreground">
+          <ImageIcon className="size-5" aria-label="No image" />
         </div>
       );
     },
@@ -161,9 +163,9 @@ export const postsColumns = (slug: string, onChanged: () => void): ColumnDef<Pos
       return (
         <Link
 href={`/workspace/${slug}/posts/edit?slug=${row.original.slug}`}
-          className="underline underline-offset-2"
+          className="block max-w-80 truncate font-medium hover:underline"
         >
-          {row.original.title.substring(0, 50) + "..."}
+          {row.original.title}
         </Link>
       );
     },
@@ -213,7 +215,8 @@ href={`/workspace/${slug}/posts/edit?slug=${row.original.slug}`}
     accessorKey: "category",
     header: "Category",
     cell: ({ row }) => {
-      return <Badge variant={"secondary"}>{row.original.category?.categoryName}</Badge>;
+      const name = row.original.category?.categoryName;
+      return name ? <Badge variant="secondary">{name}</Badge> : <span className="text-muted-foreground">–</span>;
     },
   },
   {
@@ -275,12 +278,12 @@ function PostActions({ post, slug, onChanged }: { post: Post; slug: string; onCh
           )}
           {!post.inTrash && (
             <DropdownMenuItem
-              className="group text-muted-foreground hover:text-red-500! hover:bg-red-200!"
+              className="group text-muted-foreground hover:text-destructive! hover:bg-error-container!"
               onClick={async () => {
                 if (await deletePost(post.id)) onChanged();
               }}
             >
-              <Trash className="group-hover:text-red-500" /> Move to trash
+              <Trash className="group-hover:text-destructive" /> Move to trash
             </DropdownMenuItem>
           )}
           {post.inTrash && (
@@ -295,10 +298,10 @@ function PostActions({ post, slug, onChanged }: { post: Post; slug: string; onCh
           )}
           {post.inTrash && (
             <DropdownMenuItem
-              className="group text-muted-foreground hover:text-red-500! hover:bg-red-200!"
+              className="group text-muted-foreground hover:text-destructive! hover:bg-error-container!"
               onClick={() => setConfirming(true)}
             >
-              <LucideTrash className="group-hover:text-red-500" /> Permanently
+              <LucideTrash className="group-hover:text-destructive" /> Permanently
               Delete
             </DropdownMenuItem>
           )}

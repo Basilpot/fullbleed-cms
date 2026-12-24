@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { readJson } from "@/lib/read-json";
 import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ import { FileChartPie } from "lucide-react";
 import { useCallback, useEffect, useState, Suspense } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -46,6 +47,7 @@ const InfoPageFormInner = () => {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { slug: workspace } = useParams<{ slug: string }>();
   const id = searchParams.get("id");
 
   const { register, handleSubmit, reset, getValues, setValue, control, watch } =
@@ -65,7 +67,8 @@ const InfoPageFormInner = () => {
   useSlugAutoFill(control, setValue, "title", "slug");
 
   // ── Draft / auto-save ──────────────────────────────────────────────────────
-  const draftKey = id ? `info-page-${id}` : "info-page-new";
+  // Scoped to the workspace so one site's draft never opens in another's editor.
+  const draftKey = `${workspace}-info-page-${id ?? "new"}`;
   const draft = useDraft(draftKey, { getValues: () => getValues(), onRestore: (data) => reset(data) });
 
   useEffect(() => {
@@ -79,7 +82,7 @@ const InfoPageFormInner = () => {
       const res = await fetch(
         `/api/info-page/categories?limit=99`,
       );
-      const data = await res.json();
+      const data = await readJson(res);
       setCategories(data?.data?.categories ?? []);
     } catch (error) {
       console.error("Failed to fetch categories:", error);
@@ -95,7 +98,7 @@ const InfoPageFormInner = () => {
         );
         if (!res.ok) throw new Error("Failed to fetch page data");
 
-        const data = await res.json();
+        const data = await readJson(res);
         const infoPage = data.data?.infoPage;
 
         reset({
@@ -138,7 +141,7 @@ const InfoPageFormInner = () => {
 
       const endpoint = id
         ? `/api/info-page/${id}`
-        : `/api/info-page/`;
+        : `/api/info-page`;
       const method = id ? "PUT" : "POST";
 
       const response = await fetch(endpoint, {
@@ -152,7 +155,7 @@ const InfoPageFormInner = () => {
         }),
       });
 
-      const result = await response.json();
+      const result = await readJson(response);
 
       if (!response.ok) {
         throw new Error(result?.message || "Failed to save page");
@@ -180,10 +183,10 @@ const InfoPageFormInner = () => {
       <div>
         {/* Header */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="font-bold text-xl">
+          <h2 className="text-[28px] leading-9 font-normal">
             {id ? "Edit Page" : "Add New Page"}
           </h2>
-          <div className="btn-group flex gap-1 justify-center items-center">
+          <div className="btn-group flex gap-2 justify-center items-center">
             <Button
               size="icon"
               variant="secondary"
@@ -224,14 +227,14 @@ const InfoPageFormInner = () => {
                   value={coverImage}
                   onChange={(v) => setCoverImage(v.url)}
                 />
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="metaTitle" className="font-bold text-sm">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="metaTitle">
                     Meta Title
                   </Label>
                   <Input {...register("metaTitle")} />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="metaDescription" className="font-bold text-sm">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="metaDescription">
                     Meta Description
                   </Label>
                   <Input {...register("metaDescription")} />
@@ -241,19 +244,19 @@ const InfoPageFormInner = () => {
           </Sheet>
 
           {/* Title + Slug */}
-          <div className="grid grid-cols-2 gap-1 w-full my-4">
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="title" className="font-bold text-sm">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full my-4">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="title">
                 Title
               </Label>
               <Input {...register("title")} />
             </div>
 
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="slug" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="slug">
                 Slug/URL
               </Label>
-              <div className="flex gap-1 items-center">
+              <div className="flex gap-2 items-center">
                 <Input {...register("slug")} />
                 <Button
                   type="button"
@@ -268,9 +271,9 @@ const InfoPageFormInner = () => {
           </div>
 
           {/* Category + Status */}
-          <div className="grid grid-cols-2 gap-1 w-full my-4">
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="infoPageCategoryId" className="font-bold text-sm">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full my-4">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="infoPageCategoryId">
                 Category
               </Label>
               <Controller
@@ -300,8 +303,8 @@ const InfoPageFormInner = () => {
             </div>
 
             {/* Status Dropdown */}
-            <div className="flex flex-col gap-1 w-full">
-              <Label htmlFor="published" className="font-bold text-sm">
+            <div className="flex flex-col gap-2 w-full">
+              <Label htmlFor="published">
                 Status
               </Label>
               <Controller
@@ -330,7 +333,7 @@ const InfoPageFormInner = () => {
 
           {/* Content */}
           <div>
-            <Label htmlFor="content" className="font-bold text-sm">
+            <Label htmlFor="content">
               Content
             </Label>
             <TipTapField minHeight={400} name="content" control={control} />
